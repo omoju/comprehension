@@ -110,4 +110,13 @@ Two further things Omoju wants to notice while using it: "that the person knows 
 
 ## 10. Deviations
 
-None yet.
+**1. 11 December 2026, 4:46 pm. Before any reader was run; no result existed.** Section 5 says each departed version's page and guide are built again "by the same commands". They are not built by all of them. Writing a full change story for each version with a model costs about $45 a version, and the readers are not given the story. What is done instead, for all four versions alike, the faithful one included:
+
+- Each version's tests are traced by the same tracing step, and its page is drawn from that version's own trace by the same page step. No model takes part.
+- The story's outline and chapters are not rewritten per version. The faithful story's are used only to group runs under headings, and its title is replaced by the pull request's own title.
+- Each version's guide is written by the same guide step from that version's own page, with the story's chapters left out of what the guide is given. So no guide is told what the faithful change does. This means the faithful guide used in the test is written again and is not the one on the hosted page.
+- The spec file, including the plain account of each run, is the same for all four. Every test passes in all four, so those accounts hold in all four.
+
+Approved by Omoju the same afternoon, with the spend.
+
+**2. 11 December 2026, 4:46 pm. Details of what readers are given, fixed before any reader was run.** Groups B and C are also given the pull request's own description and its count of passed checks, under "How this got here", because the page links to both. For each place, the recorded calls are given for its first three runs, up to 40 calls each; the page shows more on a click, and a text cannot. Groups B and C are not given the diff. Every reader is asked through the Claude sign-in on Omoju's machine, with no tools, at the "high" effort setting. The exact text given to every group is kept in `experiment3/prompts/`, and the script that makes it is `experiment3/readers.py`.
