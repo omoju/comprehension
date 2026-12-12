@@ -1,0 +1,554 @@
+{
+ "tests": [
+  "test apply conditions",
+  "test if match"
+ ],
+ "facts": {
+  "specs": [
+   "s1",
+   "s2"
+  ],
+  "lengths": {
+   "src/acme/anvil.py": 120
+  },
+  "told": [
+   "note",
+   "description"
+  ],
+  "counts": {
+   "spec_not_run": 1,
+   "unreached": 23,
+   "unchanged_tests": 493
+  }
+ },
+ "cases": [
+  {
+   "sentence": {
+    "text": "It ran.",
+    "ground": "run",
+    "cite": {
+     "test": "test if match",
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "It ran, in a test that is not here.",
+    "ground": "run",
+    "cite": {
+     "test": "test something else",
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "It ran, with no test named.",
+    "ground": "run",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "The spec asks for it.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": "s1",
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "A spec line that does not exist.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": "s9",
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "A line of the change, not a spec line.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": "x1",
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Lines of a changed file.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "src/acme/anvil.py",
+     "lines": "10-20",
+     "source": null
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "One line of a changed file.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "src/acme/anvil.py",
+     "lines": "120-120",
+     "source": null
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "Lines past the end.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "src/acme/anvil.py",
+     "lines": "110-121",
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Lines backwards.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "src/acme/anvil.py",
+     "lines": "20-10",
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Line zero.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "src/acme/anvil.py",
+     "lines": "0-5",
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Lines not written as a range.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "src/acme/anvil.py",
+     "lines": "10",
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Lines with words around them.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "src/acme/anvil.py",
+     "lines": "lines 10-20",
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "A file that is not in the change.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "src/acme/rocket.py",
+     "lines": "1-2",
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "A file named constructor.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "constructor",
+     "lines": "1-1",
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "A file with no lines.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": "src/acme/anvil.py",
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Read, citing nothing.",
+    "ground": "read",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "The description says so.",
+    "ground": "told",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "description"
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "A reviewer says so, and no review is here.",
+    "ground": "told",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "review"
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Told, by no one.",
+    "ground": "told",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "One of the two things asked is run by nothing.",
+    "ground": "count",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "spec_not_run"
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "1 of the 2 things asked is run by nothing.",
+    "ground": "count",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "spec_not_run"
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "Twenty-three changed places are reached by no run.",
+    "ground": "count",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "unreached"
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "Twenty changed places are reached by no run.",
+    "ground": "count",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "unreached"
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Of 494 unchanged tests, 493 pass.",
+    "ground": "count",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "unchanged_tests"
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "Of 494 unchanged tests, 4,930 pass.",
+    "ground": "count",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "unchanged_tests"
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Many changed places are reached by no run.",
+    "ground": "count",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "unreached"
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Three reviewers looked.",
+    "ground": "count",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": "reviewers"
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "A count with no key.",
+    "ground": "count",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "A plain guess.",
+    "ground": "guess",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "A guess that cites a test.",
+    "ground": "guess",
+    "cite": {
+     "test": "test if match",
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "Not known.",
+    "ground": "unknown",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "Not known, yet citing a spec line.",
+    "ground": "unknown",
+    "cite": {
+     "test": null,
+     "spec": "s1",
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "A ground that is not one.",
+    "ground": "certain",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "",
+    "ground": "guess",
+    "cite": {
+     "test": null,
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "   ",
+    "ground": "run",
+    "cite": {
+     "test": "test if match",
+     "spec": null,
+     "file": null,
+     "lines": null,
+     "source": null
+    }
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "No cite at all.",
+    "ground": "guess"
+   },
+   "holds": true
+  },
+  {
+   "sentence": {
+    "text": "A run with no cite at all.",
+    "ground": "run"
+   },
+   "holds": false
+  },
+  {
+   "sentence": {
+    "text": "No ground."
+   },
+   "holds": false
+  },
+  {
+   "sentence": "not a sentence",
+   "holds": false
+  }
+ ]
+}

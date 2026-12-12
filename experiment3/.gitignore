@@ -1,0 +1,4 @@
+# Kept out of git until the experiment is finished: the prompts for the altered versions contain the sealed departures.
+prompts/
+results/
+run.log

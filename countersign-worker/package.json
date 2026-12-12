@@ -1,0 +1,19 @@
+{
+  "name": "countersign-guide",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "wrangler": "npx -y -p node@22 -- node node_modules/wrangler/bin/wrangler.js",
+    "dev": "npx -y -p node@22 -- node node_modules/wrangler/bin/wrangler.js dev",
+    "deploy": "npx -y -p node@22 -- node node_modules/wrangler/bin/wrangler.js deploy",
+    "secret": "npx -y -p node@22 -- node node_modules/wrangler/bin/wrangler.js secret put ANTHROPIC_API_KEY",
+    "login": "npx -y -p node@22 -- node node_modules/wrangler/bin/wrangler.js login"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  },
+  "devDependencies": {
+    "wrangler": "latest"
+  }
+}
