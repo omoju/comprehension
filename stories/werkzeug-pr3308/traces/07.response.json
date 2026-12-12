@@ -1,0 +1,190 @@
+{
+ "provider": "claude-cli",
+ "model": "claude-fable-5-2",
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 30661,
+  "cache_read_input_tokens": 1164,
+  "cache_creation_input_tokens": 265045
+ },
+ "cost": 5.467408799999999,
+ "text": "# Chapter 7 \u00b7 One file on disk, two routes: the old ETag and the new\n\n> **Before:** This is the one place the trace shows the old machinery run. For `tests/res/test.txt`, base `send_file` sets ETag `'1797013337.9751413-6-259007544'` (mtime, size, adler32 of the path), then calls `make_conditional(environ, accept_ranges=True, complete_length=6)`. That adds a Date header, calls `_process_range_request` (returns `False`), calls `is_resource_modified` with the quoted ETag and the Last-Modified string (returns `True`), and leaves status 200. The header has two hyphens, so the new assertion fails with `assert 2 == 1`.\n\n> **After:** Head `send_file` builds the ETag from Last-Modified and size only: the header reads `\"1797013339.582408-6\"`, one hyphen. `make_conditional`, `_process_range_request` and `is_resource_modified` are not called. The head goes through `Request(environ)`, `apply_conditions` and `apply_range` instead, and no Date header is added. The test's other two calls follow: `etag=False` leaves no ETag header, and `etag='unique'` gives `\"unique\"`.\n\n## What walks in\n\nOne file on disk, `tests/res/test.txt`, six bytes long, arrives as a `PosixPath` with a plain GET environ. [`test_etag`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L148-L156) sends it three times: once with the default `etag=True`, once with `etag=False`, once with `etag=\"unique\"`.\n\nChapter 6 asked what the ETag looks like now that it no longer needs a path. This file has a path on both sides, so the ETag can be compared directly.\n\n## The one run where the old route is visible\n\nIn every earlier chapter the base stopped at a missing method or a `TypeError` before any old logic ran. Here it does not. Base `send_file` accepts a path and returns a 200 response. The test fails only at its assertion, which this change [edited from two hyphens](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_send_file.py#L147-L149) to [one](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L148-L150). So the trace holds a full base run of the route the change removes.\n\n## The base route\n\nThe trace follows the file through base `send_file` call by call.\n\n1. `Headers.set` builds `'inline; filename=test.txt'`, `wrap_file` returns the opened reader, and `Response.__init__` receives `mimetype='text/plain'`. Content-Length is set to `6`.\n2. The response's own cache control is fetched and `no-cache` is set on it.\n3. The ETag is set from the string `'1797013337.9751413-6-259007544'`. Those are the three parts of [the base formula](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L499-L503): the file's mtime, its size, and an adler32 checksum of its path.\n4. [`make_conditional` is called](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L505-L512) with `accept_ranges=True, complete_length=6`.\n\nInside `make_conditional`, the trace shows [its whole body](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L774-L799) at work:\n\n- `'Date' in headers` returns `False`, so `http_date()` produces `'Fri, 11 Dec 2026 18:25:28 GMT'` and [a Date header is written](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L780-L781).\n- `_process_range_request` returns `False`. Its inner calls are folded. By the code, it [set Accept-Ranges and found no Range header](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L697-L706).\n- The ETag and Last-Modified are read back out of the headers as strings: `'\"1797013337.9751413-6-259007544\"'` and `'Fri, 11 Dec 2026 18:22:17 GMT'`.\n- `is_resource_modified` receives those two strings and returns `True`. The request carries no precondition, so [the 412-or-304 branch](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L783-L791) is skipped.\n- `'Content-Length' in headers` returns `True`, so no length is calculated.\n\nThe status reads `200` and the response is returned.\n\n## The head route\n\nOn the head the same file takes [the path branch](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L414-L418), which keeps the size and, when the caller gave none, takes `last_modified` from the stat. The ETag is then [joined from whichever of those two are known](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L520-L534). The path is no longer part of it. The changelog [says so](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/CHANGES.rst#L224).\n\nThe conditional step is now [a `Request` built from the environ, then `apply_conditions`, then `apply_range`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L536-L546). For this test the trace folds the head's inner calls and shows only each `send_file` call and its `<Response streamed [200 OK]>`. The same route for a path argument is shown call by call in chapter 6's `test_path` run. The run's list of functions the head never reaches includes `make_conditional`.\n\nEvery line from `make_conditional` down to `is_resource_modified` is base-only in the trace. On the head, nothing writes a Date header on the way to this response. That last point is read from the code, and the proof below checks it.\n\n## The header that comes out\n\nThe test reads `headers['ETag']`, and the trace shows the two values on one call:\n\n| | ETag header |\n|---|---|\n| base | `\"1797013337.9751413-6-259007544\"` |\n| head | `\"1797013339.582408-6\"` |\n\nThe two mtimes differ by about two seconds. That is not the change. The paths in the trace name two separate checkouts, `werkzeug-671537e0e5` and `werkzeug-6b4134a972`, so by inference each has its own copy of the file. The third segment, `259007544`, is gone on the head, and that is the change.\n\nOn the base the `with` block exits carrying the `AssertionError`, and the test ends there. On the head it goes on to the other two calls:\n\n- `send_file(..., etag=False)` returns a 200 response, and `'ETag' in headers` is `False`.\n- `send_file(..., etag='unique')` returns a 200 response, and `headers['ETag']` is `'\"unique\"'`.\n\nThe base never reached these in this run. By the code, the [`str` and falsy branches](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L499-L501) behaved the same way there.\n\n> **For the reviewer:** The ETag changes for every file served through `send_file`. A client holding an old three-part ETag gets one full 200 after the upgrade, then revalidates normally. A caller-supplied `last_modified` now feeds the ETag. On the base the ETag [always used the file's real mtime](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L501-L503). A caller who passes a fixed `last_modified` now gets an ETag that changes only when the size changes. Both points are read from the diff and pinned by the proof below. Ask the author whether the second is intended.\n\n## What else changed on the way\n\nThe test sends no preconditions, so it cannot show how the two routes differ when a request does. The code can.\n\nThe base caught [only `RequestedRangeNotSatisfiable`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L506-L512). A failed If-Match never raised. `make_conditional` [set status 412](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L788-L789) and `send_file` returned the response.\n\nThe head wraps both new calls in [`except HTTPException`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L541-L546), which closes the response and re-raises. Chapter 1 showed that `apply_conditions` [raises `PreconditionFailed`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L679-L685) for a failed If-Match. So that exception now leaves `send_file`.\n\nThis answers chapter 1's question about what `send_file` calls now. It calls `apply_conditions`, then `apply_range`. Any HTTP exception from either closes the file and propagates to the caller.\n\nTwo things stay as they were, by the code:\n\n- Accept-Ranges is still `bytes`. The base set it [inside `_process_range_request`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L700-L703). The head sets it [as `apply_range`'s first statement](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L735).\n- A 304 still has its [X-Sendfile header removed](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L548-L549).\n\n> **For the reviewer:** A request with a non-matching If-Match used to get a response object with status 412 back from `send_file`. It now gets a `PreconditionFailed` exception. A framework that turns HTTP exceptions into responses still answers 412, though with the exception's body and without the file's headers. A bare WSGI app calling `send_file` must now catch it. No shipped test sends If-Match through `send_file`. The proof below pins the raise.\n\n> **For the reviewer:** `send_file` no longer adds a Date header. The trace shows the base writing `'Fri, 11 Dec 2026 18:25:28 GMT'`. The head's omission rests on the code and the proof. The base call recorded here was the last traced use of `make_conditional`. Nothing in the head run reaches it, and the change deleted its tests. Ask for one test through the deprecated wrapper.\n\n## What walks out\n\nChapter 6's question has its answer. For `tests/res/test.txt` the ETag is `\"1797013339.582408-6\"`: modification time and size, with the path checksum gone. On the way there the head skips `make_conditional` entirely, so no Date header is added and `is_resource_modified` is never consulted. The response leaves as a 200 on both sides. The only header the trace shows changing is the ETag.\n\nTwo `send_file` tests are listed as absent before, and one wrappers test still fails after. Is any of that a regression?\n\n```python proof\nfrom __future__ import annotations\n\nimport datetime\nimport os\nfrom zlib import adler32\n\nimport pytest\n\nfrom werkzeug.exceptions import PreconditionFailed\nfrom werkzeug.test import create_environ\nfrom werkzeug.utils import send_file\nfrom werkzeug.wrappers.response import Response\n\nMTIME = 1_700_000_000\nNEW_ETAG = '\"1700000000.0-4\"'\n\n\ndef make_file(directory, name=\"test.txt\", data=b\"test\"):\n    directory.mkdir(exist_ok=True)\n    path = directory / name\n    path.write_bytes(data)\n    os.utime(path, (MTIME, MTIME))\n    return path\n\n\ndef test_etag_is_mtime_and_size_with_no_path_part(tmp_path):\n    first = make_file(tmp_path / \"a\")\n    second = make_file(tmp_path / \"b\")\n\n    with send_file(first, create_environ()) as rv:\n        first_etag = rv.headers[\"ETag\"]\n        assert rv.status_code == 200\n\n    with send_file(second, create_environ()) as rv:\n        second_etag = rv.headers[\"ETag\"]\n\n    # mtime and size only: one hyphen, and the directory no longer matters.\n    assert first_etag == NEW_ETAG\n    assert first_etag.count(\"-\") == 1\n    assert second_etag == first_etag\n\n    with send_file(first, create_environ(), etag=False) as rv:\n        assert \"ETag\" not in rv.headers\n\n    with send_file(first, create_environ(), etag=\"unique\") as rv:\n        assert rv.headers[\"ETag\"] == '\"unique\"'\n\n\ndef test_send_file_takes_the_new_route(tmp_path, monkeypatch):\n    path = make_file(tmp_path / \"a\")\n    calls = []\n    real_conditions = Response.apply_conditions\n    real_range = Response.apply_range\n\n    def spy_conditions(self, request, **kwargs):\n        calls.append(\"apply_conditions\")\n        return real_conditions(self, request, **kwargs)\n\n    def spy_range(self, request):\n        calls.append(\"apply_range\")\n        return real_range(self, request)\n\n    def spy_make_conditional(self, *args, **kwargs):\n        calls.append(\"make_conditional\")\n        return self\n\n    monkeypatch.setattr(Response, \"apply_conditions\", spy_conditions)\n    monkeypatch.setattr(Response, \"apply_range\", spy_range)\n    monkeypatch.setattr(Response, \"make_conditional\", spy_make_conditional)\n\n    with send_file(path, create_environ()) as rv:\n        assert calls == [\"apply_conditions\", \"apply_range\"]\n        assert rv.status_code == 200\n        assert rv.accept_ranges == \"bytes\"\n\n\ndef test_no_date_header_is_added(tmp_path):\n    path = make_file(tmp_path / \"a\")\n\n    with send_file(path, create_environ()) as rv:\n        assert \"Date\" not in rv.headers\n        assert rv.headers[\"Content-Length\"] == \"4\"\n\n\ndef test_failed_if_match_raises_out_of_send_file(tmp_path):\n    path = make_file(tmp_path / \"a\")\n    environ = create_environ(headers={\"If-Match\": '\"something-else\"'})\n\n    with pytest.raises(PreconditionFailed):\n        send_file(path, environ)\n\n\ndef test_new_etag_is_the_validator_clients_must_send(tmp_path):\n    path = make_file(tmp_path / \"a\")\n\n    with send_file(path, create_environ(headers={\"If-Match\": NEW_ETAG})) as rv:\n        assert rv.status_code == 200\n\n    with send_file(path, create_environ(headers={\"If-None-Match\": NEW_ETAG})) as rv:\n        assert rv.status_code == 304\n\n\ndef test_old_three_part_etag_no_longer_revalidates(tmp_path):\n    path = make_file(tmp_path / \"a\")\n    check = adler32(os.path.abspath(path).encode()) & 0xFFFFFFFF\n    old_etag = f'\"1700000000.0-4-{check}\"'\n\n    with send_file(path, create_environ(headers={\"If-None-Match\": old_etag})) as rv:\n        assert rv.status_code == 200\n        assert rv.headers[\"ETag\"] == NEW_ETAG\n\n\ndef test_caller_last_modified_feeds_the_etag(tmp_path):\n    path = make_file(tmp_path / \"a\")\n    stamp = datetime.datetime(1999, 1, 1, tzinfo=datetime.timezone.utc)\n\n    with send_file(path, create_environ(), last_modified=stamp) as rv:\n        assert rv.last_modified == stamp\n        assert rv.headers[\"ETag\"] == '\"915148800.0-4\"'\n```",
+ "raw": {
+  "duration_api_ms": 268204,
+  "stop_reason": "end_turn",
+  "session_id": "d3d4d8f7-ff1d-4239-8135-b04f3f89238e",
+  "total_cost_usd": 5.467408799999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 265045,
+   "cache_read_input_tokens": 1164,
+   "output_tokens": 30661,
+   "output_tokens_details": {
+    "thinking_tokens": 24727
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 265045,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 30661,
+     "cache_read_input_tokens": 1164,
+     "cache_creation_input_tokens": 265045,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 265045
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-fable-5-2": {
+    "inputTokens": 2,
+    "outputTokens": 30661,
+    "cacheReadInputTokens": 1164,
+    "cacheCreationInputTokens": 265045,
+    "webSearchRequests": 0,
+    "costUSD": 5.467408799999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 24727,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 265045,
+    "canonicalModel": "claude-fable-5-2",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# Chapter 7 \u00b7 One file on disk, two routes: the old ETag and the new\n\n> **Before:** This is the one place the trace shows the old machinery run. For `tests/res/test.txt`, base `send_file` sets ETag `'1797013337.9751413-6-259007544'` (mtime, size, adler32 of the path), then calls `make_conditional(environ, accept_ranges=True, complete_length=6)`. That adds a Date header, calls `_process_range_request` (returns `False`), calls `is_resource_modified` with the quoted ETag and the Last-Modified string (returns `True`), and leaves status 200. The header has two hyphens, so the new assertion fails with `assert 2 == 1`.\n\n> **After:** Head `send_file` builds the ETag from Last-Modified and size only: the header reads `\"1797013339.582408-6\"`, one hyphen. `make_conditional`, `_process_range_request` and `is_resource_modified` are not called. The head goes through `Request(environ)`, `apply_conditions` and `apply_range` instead, and no Date header is added. The test's other two calls follow: `etag=False` leaves no ETag header, and `etag='unique'` gives `\"unique\"`.\n\n## What walks in\n\nOne file on disk, `tests/res/test.txt`, six bytes long, arrives as a `PosixPath` with a plain GET environ. [`test_etag`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L148-L156) sends it three times: once with the default `etag=True`, once with `etag=False`, once with `etag=\"unique\"`.\n\nChapter 6 asked what the ETag looks like now that it no longer needs a path. This file has a path on both sides, so the ETag can be compared directly.\n\n## The one run where the old route is visible\n\nIn every earlier chapter the base stopped at a missing method or a `TypeError` before any old logic ran. Here it does not. Base `send_file` accepts a path and returns a 200 response. The test fails only at its assertion, which this change [edited from two hyphens](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_send_file.py#L147-L149) to [one](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L148-L150). So the trace holds a full base run of the route the change removes.\n\n## The base route\n\nThe trace follows the file through base `send_file` call by call.\n\n1. `Headers.set` builds `'inline; filename=test.txt'`, `wrap_file` returns the opened reader, and `Response.__init__` receives `mimetype='text/plain'`. Content-Length is set to `6`.\n2. The response's own cache control is fetched and `no-cache` is set on it.\n3. The ETag is set from the string `'1797013337.9751413-6-259007544'`. Those are the three parts of [the base formula](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L499-L503): the file's mtime, its size, and an adler32 checksum of its path.\n4. [`make_conditional` is called](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L505-L512) with `accept_ranges=True, complete_length=6`.\n\nInside `make_conditional`, the trace shows [its whole body](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L774-L799) at work:\n\n- `'Date' in headers` returns `False`, so `http_date()` produces `'Fri, 11 Dec 2026 18:25:28 GMT'` and [a Date header is written](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L780-L781).\n- `_process_range_request` returns `False`. Its inner calls are folded. By the code, it [set Accept-Ranges and found no Range header](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L697-L706).\n- The ETag and Last-Modified are read back out of the headers as strings: `'\"1797013337.9751413-6-259007544\"'` and `'Fri, 11 Dec 2026 18:22:17 GMT'`.\n- `is_resource_modified` receives those two strings and returns `True`. The request carries no precondition, so [the 412-or-304 branch](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L783-L791) is skipped.\n- `'Content-Length' in headers` returns `True`, so no length is calculated.\n\nThe status reads `200` and the response is returned.\n\n## The head route\n\nOn the head the same file takes [the path branch](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L414-L418), which keeps the size and, when the caller gave none, takes `last_modified` from the stat. The ETag is then [joined from whichever of those two are known](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L520-L534). The path is no longer part of it. The changelog [says so](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/CHANGES.rst#L224).\n\nThe conditional step is now [a `Request` built from the environ, then `apply_conditions`, then `apply_range`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L536-L546). For this test the trace folds the head's inner calls and shows only each `send_file` call and its `<Response streamed [200 OK]>`. The same route for a path argument is shown call by call in chapter 6's `test_path` run. The run's list of functions the head never reaches includes `make_conditional`.\n\nEvery line from `make_conditional` down to `is_resource_modified` is base-only in the trace. On the head, nothing writes a Date header on the way to this response. That last point is read from the code, and the proof below checks it.\n\n## The header that comes out\n\nThe test reads `headers['ETag']`, and the trace shows the two values on one call:\n\n| | ETag header |\n|---|---|\n| base | `\"1797013337.9751413-6-259007544\"` |\n| head | `\"1797013339.582408-6\"` |\n\nThe two mtimes differ by about two seconds. That is not the change. The paths in the trace name two separate checkouts, `werkzeug-671537e0e5` and `werkzeug-6b4134a972`, so by inference each has its own copy of the file. The third segment, `259007544`, is gone on the head, and that is the change.\n\nOn the base the `with` block exits carrying the `AssertionError`, and the test ends there. On the head it goes on to the other two calls:\n\n- `send_file(..., etag=False)` returns a 200 response, and `'ETag' in headers` is `False`.\n- `send_file(..., etag='unique')` returns a 200 response, and `headers['ETag']` is `'\"unique\"'`.\n\nThe base never reached these in this run. By the code, the [`str` and falsy branches](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L499-L501) behaved the same way there.\n\n> **For the reviewer:** The ETag changes for every file served through `send_file`. A client holding an old three-part ETag gets one full 200 after the upgrade, then revalidates normally. A caller-supplied `last_modified` now feeds the ETag. On the base the ETag [always used the file's real mtime](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L501-L503). A caller who passes a fixed `last_modified` now gets an ETag that changes only when the size changes. Both points are read from the diff and pinned by the proof below. Ask the author whether the second is intended.\n\n## What else changed on the way\n\nThe test sends no preconditions, so it cannot show how the two routes differ when a request does. The code can.\n\nThe base caught [only `RequestedRangeNotSatisfiable`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L506-L512). A failed If-Match never raised. `make_conditional` [set status 412](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L788-L789) and `send_file` returned the response.\n\nThe head wraps both new calls in [`except HTTPException`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L541-L546), which closes the response and re-raises. Chapter 1 showed that `apply_conditions` [raises `PreconditionFailed`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L679-L685) for a failed If-Match. So that exception now leaves `send_file`.\n\nThis answers chapter 1's question about what `send_file` calls now. It calls `apply_conditions`, then `apply_range`. Any HTTP exception from either closes the file and propagates to the caller.\n\nTwo things stay as they were, by the code:\n\n- Accept-Ranges is still `bytes`. The base set it [inside `_process_range_request`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L700-L703). The head sets it [as `apply_range`'s first statement](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L735).\n- A 304 still has its [X-Sendfile header removed](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L548-L549).\n\n> **For the reviewer:** A request with a non-matching If-Match used to get a response object with status 412 back from `send_file`. It now gets a `PreconditionFailed` exception. A framework that turns HTTP exceptions into responses still answers 412, though with the exception's body and without the file's headers. A bare WSGI app calling `send_file` must now catch it. No shipped test sends If-Match through `send_file`. The proof below pins the raise.\n\n> **For the reviewer:** `send_file` no longer adds a Date header. The trace shows the base writing `'Fri, 11 Dec 2026 18:25:28 GMT'`. The head's omission rests on the code and the proof. The base call recorded here was the last traced use of `make_conditional`. Nothing in the head run reaches it, and the change deleted its tests. Ask for one test through the deprecated wrapper.\n\n## What walks out\n\nChapter 6's question has its answer. For `tests/res/test.txt` the ETag is `\"1797013339.582408-6\"`: modification time and size, with the path checksum gone. On the way there the head skips `make_conditional` entirely, so no Date header is added and `is_resource_modified` is never consulted. The response leaves as a 200 on both sides. The only header the trace shows changing is the ETag.\n\nTwo `send_file` tests are listed as absent before, and one wrappers test still fails after. Is any of that a regression?\n\n```python proof\nfrom __future__ import annotations\n\nimport datetime\nimport os\nfrom zlib import adler32\n\nimport pytest\n\nfrom werkzeug.exceptions import PreconditionFailed\nfrom werkzeug.test import create_environ\nfrom werkzeug.utils import send_file\nfrom werkzeug.wrappers.response import Response\n\nMTIME = 1_700_000_000\nNEW_ETAG = '\"1700000000.0-4\"'\n\n\ndef make_file(directory, name=\"test.txt\", data=b\"test\"):\n    directory.mkdir(exist_ok=True)\n    path = directory / name\n    path.write_bytes(data)\n    os.utime(path, (MTIME, MTIME))\n    return path\n\n\ndef test_etag_is_mtime_and_size_with_no_path_part(tmp_path):\n    first = make_file(tmp_path / \"a\")\n    second = make_file(tmp_path / \"b\")\n\n    with send_file(first, create_environ()) as rv:\n        first_etag = rv.headers[\"ETag\"]\n        assert rv.status_code == 200\n\n    with send_file(second, create_environ()) as rv:\n        second_etag = rv.headers[\"ETag\"]\n\n    # mtime and size only: one hyphen, and the directory no longer matters.\n    assert first_etag == NEW_ETAG\n    assert first_etag.count(\"-\") == 1\n    assert second_etag == first_etag\n\n    with send_file(first, create_environ(), etag=False) as rv:\n        assert \"ETag\" not in rv.headers\n\n    with send_file(first, create_environ(), etag=\"unique\") as rv:\n        assert rv.headers[\"ETag\"] == '\"unique\"'\n\n\ndef test_send_file_takes_the_new_route(tmp_path, monkeypatch):\n    path = make_file(tmp_path / \"a\")\n    calls = []\n    real_conditions = Response.apply_conditions\n    real_range = Response.apply_range\n\n    def spy_conditions(self, request, **kwargs):\n        calls.append(\"apply_conditions\")\n        return real_conditions(self, request, **kwargs)\n\n    def spy_range(self, request):\n        calls.append(\"apply_range\")\n        return real_range(self, request)\n\n    def spy_make_conditional(self, *args, **kwargs):\n        calls.append(\"make_conditional\")\n        return self\n\n    monkeypatch.setattr(Response, \"apply_conditions\", spy_conditions)\n    monkeypatch.setattr(Response, \"apply_range\", spy_range)\n    monkeypatch.setattr(Response, \"make_conditional\", spy_make_conditional)\n\n    with send_file(path, create_environ()) as rv:\n        assert calls == [\"apply_conditions\", \"apply_range\"]\n        assert rv.status_code == 200\n        assert rv.accept_ranges == \"bytes\"\n\n\ndef test_no_date_header_is_added(tmp_path):\n    path = make_file(tmp_path / \"a\")\n\n    with send_file(path, create_environ()) as rv:\n        assert \"Date\" not in rv.headers\n        assert rv.headers[\"Content-Length\"] == \"4\"\n\n\ndef test_failed_if_match_raises_out_of_send_file(tmp_path):\n    path = make_file(tmp_path / \"a\")\n    environ = create_environ(headers={\"If-Match\": '\"something-else\"'})\n\n    with pytest.raises(PreconditionFailed):\n        send_file(path, environ)\n\n\ndef test_new_etag_is_the_validator_clients_must_send(tmp_path):\n    path = make_file(tmp_path / \"a\")\n\n    with send_file(path, create_environ(headers={\"If-Match\": NEW_ETAG})) as rv:\n        assert rv.status_code == 200\n\n    with send_file(path, create_environ(headers={\"If-None-Match\": NEW_ETAG})) as rv:\n        assert rv.status_code == 304\n\n\ndef test_old_three_part_etag_no_longer_revalidates(tmp_path):\n    path = make_file(tmp_path / \"a\")\n    check = adler32(os.path.abspath(path).encode()) & 0xFFFFFFFF\n    old_etag = f'\"1700000000.0-4-{check}\"'\n\n    with send_file(path, create_environ(headers={\"If-None-Match\": old_etag})) as rv:\n        assert rv.status_code == 200\n        assert rv.headers[\"ETag\"] == NEW_ETAG\n\n\ndef test_caller_last_modified_feeds_the_etag(tmp_path):\n    path = make_file(tmp_path / \"a\")\n    stamp = datetime.datetime(1999, 1, 1, tzinfo=datetime.timezone.utc)\n\n    with send_file(path, create_environ(), last_modified=stamp) as rv:\n        assert rv.last_modified == stamp\n        assert rv.headers[\"ETag\"] == '\"915148800.0-4\"'\n```",
+  "ttft_ms": 217738,
+  "type": "result",
+  "duration_ms": 268278,
+  "uuid": "67d802f1-fb17-4987-b03c-c26b6912b139",
+  "ttft_stream_ms": 1340,
+  "time_to_request_ms": 72,
+  "time_to_request_phases_ms": {
+   "other": 1,
+   "system_prompt": 0,
+   "resume_other": 0,
+   "process_user_input": 3,
+   "input_attachments": 12,
+   "input_hooks": 0,
+   "conversation_append": 0,
+   "tool_pool_refresh": 2,
+   "init_message": 0,
+   "init_frame_send": 1,
+   "engine_pickup": 0,
+   "loop_entry": 17,
+   "message_prep": 0,
+   "model_config_wait": 0,
+   "autocompact": 0,
+   "request_announcements": 6,
+   "query_setup": 0,
+   "model_gates": 27,
+   "tool_schema_build": 1,
+   "message_normalization": 1,
+   "client_creation": 1,
+   "request_build": 0
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 1,
+  "time_to_request_cpu_ms": 62,
+  "time_to_request_major_faults": 1,
+  "input_attachments_detail": {
+   "slowest_producer": "at_mentioned_files",
+   "slowest_producer_ms": 10,
+   "cpu_ms": 19,
+   "major_faults": 1,
+   "setup_ms": 0,
+   "prompt_producers_ms": 10,
+   "ambient_start_ms": 0,
+   "ambient_wait_ms": 0,
+   "render_ms": 0,
+   "producers": 46,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 1,
+   "placement_ms": 0,
+   "render_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 0,
+   "new_schemas": 0
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 1,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 0,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 0,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1341,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-09T04:04:49.764Z"
+ }
+}

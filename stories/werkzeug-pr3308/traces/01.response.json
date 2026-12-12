@@ -1,0 +1,190 @@
+{
+ "provider": "claude-cli",
+ "model": "claude-fable-5-2",
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 19451,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 261257
+ },
+ "cost": 4.958168000000001,
+ "text": "# Chapter 1 \u00b7 If-Match meets a response that can finally refuse it\n\n> **Before:** The request and response are built the same way on both sides (the setup lines are unmarked), and then the base stops: `'Response' object has no attribute 'apply_conditions'`. There is no base run of this logic to compare. From the base code, `make_conditional` compared If-Match by the tag's bare value, skipped the check when the response had no ETag, never read If-Unmodified-Since, and signalled failure by setting status 412 on the response.\n\n> **After:** `apply_conditions` reads the response's ETag and Last-Modified, then the request's If-Match. With If-Match `\"a\"` and a strong ETag 'a', `contains_strong` returns True and the status stays 200. With If-Match `\"b\"`, `contains_strong` returns False and `PreconditionFailed` is raised. With If-Match `*` the ETag is not consulted: `exists=True` passes, `exists=False` raises. Without If-Match, If-Unmodified-Since is checked: a response modified 26 Sep 2026 08:15 passes against the same instant and raises against 25 Sep. When both headers are sent, a matching If-Match `\"a\"` wins over a stale If-Unmodified-Since of 25 Sep, and the status is 200.\n\n## What walks in\n\nEvery test in this span builds the same two objects with the [`make_response` helper](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L16-L46). The request is a GET to `/` with one or two precondition headers. The response is `Response(\"Hello, World!\")`, 13 bytes, status 200, with an ETag and a Last-Modified that the test chooses.\n\nIn the first test the request carries `If-Match: \"a\"` and the response carries `<ETag 'a' strong>`. The trace shows this setup unmarked on both sides: the header set, the `EnvironBuilder`, the `Request`, the `Response`, the two property writes. Base and head arrive at the same pair of objects.\n\nThen the helper makes [its last call](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L45), and the two sides part.\n\n## The base: nothing to call\n\nOn the base the call fails before any logic runs, with `AttributeError(\"'Response' object has no attribute 'apply_conditions'\")`. All twelve tests in this chapter end with that same message, so this run holds no \"before\" result to set against the head's.\n\nWhat the base would have done with these headers can only be read from its code, through the old `make_conditional`:\n\n- **GET and HEAD only.** It did nothing unless [the method was GET or HEAD](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L775).\n- **Failure as a status.** When `is_resource_modified` said \"unmodified\" and an If-Match header was present, it [set `self.status_code = 412`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L783-L791) and returned the response.\n- **No ETag, no check.** The tag comparison sat [inside `if etag:`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/sansio/http.py#L69-L85), so a response without an ETag was never tested against If-Match.\n- **Weak tags could match.** The comparison passed `parsed_etag.value`, a bare string, to `contains_strong`, which [treats a bare string as strong](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/etag.py#L227).\n- **No If-Unmodified-Since.** The function's [parameters](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/sansio/http.py#L13-L23) and [the WSGI wrapper that fed it](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/http.py#L1172-L1182) never mention that header.\n\n> **For the reviewer:** These twelve tests fail on the base only because the method does not exist. They are evidence for what the head does. Every statement about what a caller used to get from `make_conditional` rests on reading the base code. The run never enters `make_conditional` on the head, so nothing here tests the deprecated wrapper.\n\n## The head: two reads, then a decision\n\nOn the head, `apply_conditions` first takes [the response's own two values](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L674-L675). In the first test the trace shows them come back as `<ETag 'a' strong>` and `None`.\n\nThen it asks the request for If-Match. The header property returns `<ETagSet '\"a\"'>`, and `ETagSet.__bool__` says True, so the code enters [the If-Match branch](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L679-L685). The set has no star, so the response's ETag goes to `contains_strong`. The trace records `ETagSet.contains_strong(etag=<ETag 'a' strong>) \u2192 True`.\n\nNothing is raised. The code moves on to the second pair of headers, finds `<ETagSet ''>` for If-None-Match (False), and returns. The test reads `status_code` and gets 200. The response leaves as it came in.\n\n### The same request, the wrong tag\n\nChange the header to `If-Match: \"b\"` and keep the strong ETag 'a'. The reads are identical up to `contains_strong`, which now returns False. The next line in the trace is `HTTPException.__init__(self=<PreconditionFailed>)`. The method does not return a response with a new status. It [raises](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L685), and the docstring says this is how [a 412 is reported](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L667-L668).\n\nThe trace shows only this one case of [`test_if_match_fail`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L53-L64) in detail. The other three pass on the head, and their inner calls are folded. Reading `contains_strong` explains each one:\n\n| Case | If-Match | Response ETag | Why it raises |\n|---|---|---|---|\n| `value1-etag1` | strong `a` | weak `a` | [a weak `ETag` object is never contained](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/etag.py#L217-L221) |\n| `value2-etag2` | weak `a` | strong `a` | only the strong set is searched |\n| `value3-None` | strong `a` | none | [an empty or missing ETag returns False](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/etag.py#L211-L212) |\n\nThe weak-tag row and the no-ETag row are the two cases the base, by code reading, let through. `apply_conditions` hands the whole `ETag` object to the comparison, weak flag included, where the base handed over a bare string.\n\n> **For the reviewer:** A failed precondition is now an exception, not a status on a returned response. Code that adopts `apply_conditions` must let `PreconditionFailed` propagate or catch it. Check each caller the library itself switches over. This chapter's tests only call the method directly.\n\n### The star\n\n`If-Match: *` asks whether the resource exists at all. The tests send it to a response with no ETag. The trace shows `request.if_match` read twice, once for truthiness and once for `star_tag`. After that `contains_strong` is never called, because [the conditional expression picks `exists`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L680-L684).\n\nWith `exists=True` the code moves on and the status is 200. With `exists=False` the very next trace line is the `PreconditionFailed` constructor. The response's ETag, which is `None` in both runs, plays no part.\n\n### No If-Match: the date takes over\n\nWhen If-Match is absent, `ETagSet.__bool__` returns False for `<ETagSet ''>`, and the code takes [the `else` branch](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L686-L692). It raises only when both dates exist and `last_modified > request.if_unmodified_since`.\n\nThe tests fix [three instants](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L77-L79): 26 Sep 2026 08:15 UTC, a day before, and a day after. The trace shows two of the comparisons:\n\n- **Same instant.** The request sends `If-Unmodified-Since: Sat, 26 Sep 2026 08:15:00 GMT` to a response last modified at that instant. The header is parsed back to `datetime(2026, 9, 26, 8, 15, tzinfo=utc)`. Equal is not greater, so nothing is raised and the status is 200.\n- **A day stale.** The request sends `Fri, 25 Sep 2026 08:15:00 GMT` to the same response. The header is read as `datetime(2026, 9, 25, 8, 15, ...)`, the response is newer, and `PreconditionFailed` is constructed.\n\nTwo further cases pass on the head with their calls folded: a header a day after the modification time, and a response with no Last-Modified at all. By the code, the first fails the `>` test and the second fails the `is not None` test, so neither raises.\n\n### Both headers at once\n\n[`test_if_match_precedence`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L98-L105) sends both headers. The environ in the trace holds `HTTP_IF_MATCH: '\"a\"'` and `HTTP_IF_UNMODIFIED_SINCE: 'Fri, 25 Sep 2026 08:15:00 GMT'`. The response has a strong ETag 'a' and was modified on 26 Sep.\n\nAlone, that date raised in the previous test. Here `apply_conditions` returns `None` and the status reads 200. The structure of the code is the reason: If-Unmodified-Since lives in the `else` of `if request.if_match:`, so it is reached only when If-Match is absent. The code [comments](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L677-L678) point to RFC 9110's precedence section for this ordering.\n\n## Two starred functions that the run does not move\n\nThe trace marks two setup functions as edited. In both, every call is unmarked.\n\n**`ETagSet.__init__`.** It now [keeps the strong tags unconditionally](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/etag.py#L132). The base [emptied them when `star_tag` was set](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/etag.py#L132-L135). The two constructions in this span are `ETagSet(strong_etags=['a'], star_tag=False)` and `ETagSet(strong_etags=None, star_tag=True)`. Neither has both tags and a star, so the run never reaches the case that changed.\n\n**`EnvironBuilder.__init__`.** Its only edit is [a wider type annotation on `headers`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/test.py#L298-L301). Nothing at runtime differs.\n\n> **For the reviewer:** No test here builds an `ETagSet` with both tags and `star_tag=True`. The constructor's new behaviour for that input rests on the diff alone. Ask the author which caller needs it.\n\n## What walks out\n\nA request that satisfies its precondition leaves the response exactly as it arrived: 13 bytes, status 200. A request that fails raises `PreconditionFailed`, and the response never reaches the caller.\n\nThat leaves two questions for later chapters. A failed If-Match raises: does a *matched* If-None-Match raise too, or does it become a 304? And `send_file` used to call `make_conditional` and catch only a range error, so what does it call now, and what happens to this new exception?\n\n```python proof\nfrom __future__ import annotations\n\nimport datetime as dt\n\nimport pytest\n\nfrom werkzeug.datastructures.etag import ETag\nfrom werkzeug.datastructures.etag import ETagSet\nfrom werkzeug.datastructures.headers import Headers\nfrom werkzeug.exceptions import PreconditionFailed\nfrom werkzeug.http import http_date\nfrom werkzeug.test import EnvironBuilder\nfrom werkzeug.wrappers.response import Response\n\nmodified = dt.datetime(2026, 9, 26, 8, 15, tzinfo=dt.timezone.utc)\nbefore = modified - dt.timedelta(days=1)\n\n\ndef make_response(\n    *,\n    if_match: ETagSet | None = None,\n    if_unmodified_since: dt.datetime | None = None,\n    etag: ETag | None = None,\n    last_modified: dt.datetime | None = None,\n    exists: bool = True,\n) -> Response:\n    headers = Headers()\n\n    if if_match is not None:\n        headers[\"If-Match\"] = if_match.to_header()\n\n    if if_unmodified_since is not None:\n        headers[\"If-Unmodified-Since\"] = http_date(if_unmodified_since)\n\n    request = EnvironBuilder(method=\"GET\", headers=headers).get_request()\n    response = Response(\"Hello, World!\")\n    response.etag = etag\n    response.last_modified = last_modified\n    # On the base this attribute does not exist: AttributeError.\n    response.apply_conditions(request, exists=exists)\n    return response\n\n\ndef test_matching_if_match_leaves_status_200() -> None:\n    assert ETagSet([\"a\"]).to_header() == '\"a\"'\n    response = make_response(if_match=ETagSet([\"a\"]), etag=ETag(\"a\"))\n    assert response.status_code == 200\n\n\ndef test_mismatched_if_match_raises_instead_of_setting_a_status() -> None:\n    with pytest.raises(PreconditionFailed):\n        make_response(if_match=ETagSet([\"b\"]), etag=ETag(\"a\"))\n\n\ndef test_star_is_decided_by_exists_not_by_the_etag() -> None:\n    # The response has no ETag in either call.\n    response = make_response(if_match=ETagSet(star_tag=True), exists=True)\n    assert response.status_code == 200\n\n    with pytest.raises(PreconditionFailed):\n        make_response(if_match=ETagSet(star_tag=True), exists=False)\n\n\ndef test_if_unmodified_since_same_instant_passes_and_a_day_before_raises() -> None:\n    assert http_date(modified) == \"Sat, 26 Sep 2026 08:15:00 GMT\"\n    assert http_date(before) == \"Fri, 25 Sep 2026 08:15:00 GMT\"\n\n    response = make_response(if_unmodified_since=modified, last_modified=modified)\n    assert response.status_code == 200\n\n    with pytest.raises(PreconditionFailed):\n        make_response(if_unmodified_since=before, last_modified=modified)\n\n\ndef test_matching_if_match_wins_over_stale_if_unmodified_since() -> None:\n    response = make_response(\n        if_match=ETagSet([\"a\"]),\n        etag=ETag(\"a\"),\n        if_unmodified_since=before,\n        last_modified=modified,\n    )\n    assert response.status_code == 200\n```",
+ "raw": {
+  "duration_api_ms": 175542,
+  "stop_reason": "end_turn",
+  "session_id": "2d5f1384-7a22-49b2-9195-e3d48caf0694",
+  "total_cost_usd": 4.958168000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 261257,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 19451,
+   "output_tokens_details": {
+    "thinking_tokens": 13513
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 261257,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 19451,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 261257,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 261257
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-fable-5-2": {
+    "inputTokens": 2,
+    "outputTokens": 19451,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 261257,
+    "webSearchRequests": 0,
+    "costUSD": 4.958168000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13513,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 261257,
+    "canonicalModel": "claude-fable-5-2",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# Chapter 1 \u00b7 If-Match meets a response that can finally refuse it\n\n> **Before:** The request and response are built the same way on both sides (the setup lines are unmarked), and then the base stops: `'Response' object has no attribute 'apply_conditions'`. There is no base run of this logic to compare. From the base code, `make_conditional` compared If-Match by the tag's bare value, skipped the check when the response had no ETag, never read If-Unmodified-Since, and signalled failure by setting status 412 on the response.\n\n> **After:** `apply_conditions` reads the response's ETag and Last-Modified, then the request's If-Match. With If-Match `\"a\"` and a strong ETag 'a', `contains_strong` returns True and the status stays 200. With If-Match `\"b\"`, `contains_strong` returns False and `PreconditionFailed` is raised. With If-Match `*` the ETag is not consulted: `exists=True` passes, `exists=False` raises. Without If-Match, If-Unmodified-Since is checked: a response modified 26 Sep 2026 08:15 passes against the same instant and raises against 25 Sep. When both headers are sent, a matching If-Match `\"a\"` wins over a stale If-Unmodified-Since of 25 Sep, and the status is 200.\n\n## What walks in\n\nEvery test in this span builds the same two objects with the [`make_response` helper](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L16-L46). The request is a GET to `/` with one or two precondition headers. The response is `Response(\"Hello, World!\")`, 13 bytes, status 200, with an ETag and a Last-Modified that the test chooses.\n\nIn the first test the request carries `If-Match: \"a\"` and the response carries `<ETag 'a' strong>`. The trace shows this setup unmarked on both sides: the header set, the `EnvironBuilder`, the `Request`, the `Response`, the two property writes. Base and head arrive at the same pair of objects.\n\nThen the helper makes [its last call](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L45), and the two sides part.\n\n## The base: nothing to call\n\nOn the base the call fails before any logic runs, with `AttributeError(\"'Response' object has no attribute 'apply_conditions'\")`. All twelve tests in this chapter end with that same message, so this run holds no \"before\" result to set against the head's.\n\nWhat the base would have done with these headers can only be read from its code, through the old `make_conditional`:\n\n- **GET and HEAD only.** It did nothing unless [the method was GET or HEAD](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L775).\n- **Failure as a status.** When `is_resource_modified` said \"unmodified\" and an If-Match header was present, it [set `self.status_code = 412`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L783-L791) and returned the response.\n- **No ETag, no check.** The tag comparison sat [inside `if etag:`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/sansio/http.py#L69-L85), so a response without an ETag was never tested against If-Match.\n- **Weak tags could match.** The comparison passed `parsed_etag.value`, a bare string, to `contains_strong`, which [treats a bare string as strong](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/etag.py#L227).\n- **No If-Unmodified-Since.** The function's [parameters](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/sansio/http.py#L13-L23) and [the WSGI wrapper that fed it](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/http.py#L1172-L1182) never mention that header.\n\n> **For the reviewer:** These twelve tests fail on the base only because the method does not exist. They are evidence for what the head does. Every statement about what a caller used to get from `make_conditional` rests on reading the base code. The run never enters `make_conditional` on the head, so nothing here tests the deprecated wrapper.\n\n## The head: two reads, then a decision\n\nOn the head, `apply_conditions` first takes [the response's own two values](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L674-L675). In the first test the trace shows them come back as `<ETag 'a' strong>` and `None`.\n\nThen it asks the request for If-Match. The header property returns `<ETagSet '\"a\"'>`, and `ETagSet.__bool__` says True, so the code enters [the If-Match branch](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L679-L685). The set has no star, so the response's ETag goes to `contains_strong`. The trace records `ETagSet.contains_strong(etag=<ETag 'a' strong>) \u2192 True`.\n\nNothing is raised. The code moves on to the second pair of headers, finds `<ETagSet ''>` for If-None-Match (False), and returns. The test reads `status_code` and gets 200. The response leaves as it came in.\n\n### The same request, the wrong tag\n\nChange the header to `If-Match: \"b\"` and keep the strong ETag 'a'. The reads are identical up to `contains_strong`, which now returns False. The next line in the trace is `HTTPException.__init__(self=<PreconditionFailed>)`. The method does not return a response with a new status. It [raises](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L685), and the docstring says this is how [a 412 is reported](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L667-L668).\n\nThe trace shows only this one case of [`test_if_match_fail`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L53-L64) in detail. The other three pass on the head, and their inner calls are folded. Reading `contains_strong` explains each one:\n\n| Case | If-Match | Response ETag | Why it raises |\n|---|---|---|---|\n| `value1-etag1` | strong `a` | weak `a` | [a weak `ETag` object is never contained](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/etag.py#L217-L221) |\n| `value2-etag2` | weak `a` | strong `a` | only the strong set is searched |\n| `value3-None` | strong `a` | none | [an empty or missing ETag returns False](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/etag.py#L211-L212) |\n\nThe weak-tag row and the no-ETag row are the two cases the base, by code reading, let through. `apply_conditions` hands the whole `ETag` object to the comparison, weak flag included, where the base handed over a bare string.\n\n> **For the reviewer:** A failed precondition is now an exception, not a status on a returned response. Code that adopts `apply_conditions` must let `PreconditionFailed` propagate or catch it. Check each caller the library itself switches over. This chapter's tests only call the method directly.\n\n### The star\n\n`If-Match: *` asks whether the resource exists at all. The tests send it to a response with no ETag. The trace shows `request.if_match` read twice, once for truthiness and once for `star_tag`. After that `contains_strong` is never called, because [the conditional expression picks `exists`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L680-L684).\n\nWith `exists=True` the code moves on and the status is 200. With `exists=False` the very next trace line is the `PreconditionFailed` constructor. The response's ETag, which is `None` in both runs, plays no part.\n\n### No If-Match: the date takes over\n\nWhen If-Match is absent, `ETagSet.__bool__` returns False for `<ETagSet ''>`, and the code takes [the `else` branch](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L686-L692). It raises only when both dates exist and `last_modified > request.if_unmodified_since`.\n\nThe tests fix [three instants](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L77-L79): 26 Sep 2026 08:15 UTC, a day before, and a day after. The trace shows two of the comparisons:\n\n- **Same instant.** The request sends `If-Unmodified-Since: Sat, 26 Sep 2026 08:15:00 GMT` to a response last modified at that instant. The header is parsed back to `datetime(2026, 9, 26, 8, 15, tzinfo=utc)`. Equal is not greater, so nothing is raised and the status is 200.\n- **A day stale.** The request sends `Fri, 25 Sep 2026 08:15:00 GMT` to the same response. The header is read as `datetime(2026, 9, 25, 8, 15, ...)`, the response is newer, and `PreconditionFailed` is constructed.\n\nTwo further cases pass on the head with their calls folded: a header a day after the modification time, and a response with no Last-Modified at all. By the code, the first fails the `>` test and the second fails the `is not None` test, so neither raises.\n\n### Both headers at once\n\n[`test_if_match_precedence`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_conditions.py#L98-L105) sends both headers. The environ in the trace holds `HTTP_IF_MATCH: '\"a\"'` and `HTTP_IF_UNMODIFIED_SINCE: 'Fri, 25 Sep 2026 08:15:00 GMT'`. The response has a strong ETag 'a' and was modified on 26 Sep.\n\nAlone, that date raised in the previous test. Here `apply_conditions` returns `None` and the status reads 200. The structure of the code is the reason: If-Unmodified-Since lives in the `else` of `if request.if_match:`, so it is reached only when If-Match is absent. The code [comments](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L677-L678) point to RFC 9110's precedence section for this ordering.\n\n## Two starred functions that the run does not move\n\nThe trace marks two setup functions as edited. In both, every call is unmarked.\n\n**`ETagSet.__init__`.** It now [keeps the strong tags unconditionally](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/etag.py#L132). The base [emptied them when `star_tag` was set](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/etag.py#L132-L135). The two constructions in this span are `ETagSet(strong_etags=['a'], star_tag=False)` and `ETagSet(strong_etags=None, star_tag=True)`. Neither has both tags and a star, so the run never reaches the case that changed.\n\n**`EnvironBuilder.__init__`.** Its only edit is [a wider type annotation on `headers`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/test.py#L298-L301). Nothing at runtime differs.\n\n> **For the reviewer:** No test here builds an `ETagSet` with both tags and `star_tag=True`. The constructor's new behaviour for that input rests on the diff alone. Ask the author which caller needs it.\n\n## What walks out\n\nA request that satisfies its precondition leaves the response exactly as it arrived: 13 bytes, status 200. A request that fails raises `PreconditionFailed`, and the response never reaches the caller.\n\nThat leaves two questions for later chapters. A failed If-Match raises: does a *matched* If-None-Match raise too, or does it become a 304? And `send_file` used to call `make_conditional` and catch only a range error, so what does it call now, and what happens to this new exception?\n\n```python proof\nfrom __future__ import annotations\n\nimport datetime as dt\n\nimport pytest\n\nfrom werkzeug.datastructures.etag import ETag\nfrom werkzeug.datastructures.etag import ETagSet\nfrom werkzeug.datastructures.headers import Headers\nfrom werkzeug.exceptions import PreconditionFailed\nfrom werkzeug.http import http_date\nfrom werkzeug.test import EnvironBuilder\nfrom werkzeug.wrappers.response import Response\n\nmodified = dt.datetime(2026, 9, 26, 8, 15, tzinfo=dt.timezone.utc)\nbefore = modified - dt.timedelta(days=1)\n\n\ndef make_response(\n    *,\n    if_match: ETagSet | None = None,\n    if_unmodified_since: dt.datetime | None = None,\n    etag: ETag | None = None,\n    last_modified: dt.datetime | None = None,\n    exists: bool = True,\n) -> Response:\n    headers = Headers()\n\n    if if_match is not None:\n        headers[\"If-Match\"] = if_match.to_header()\n\n    if if_unmodified_since is not None:\n        headers[\"If-Unmodified-Since\"] = http_date(if_unmodified_since)\n\n    request = EnvironBuilder(method=\"GET\", headers=headers).get_request()\n    response = Response(\"Hello, World!\")\n    response.etag = etag\n    response.last_modified = last_modified\n    # On the base this attribute does not exist: AttributeError.\n    response.apply_conditions(request, exists=exists)\n    return response\n\n\ndef test_matching_if_match_leaves_status_200() -> None:\n    assert ETagSet([\"a\"]).to_header() == '\"a\"'\n    response = make_response(if_match=ETagSet([\"a\"]), etag=ETag(\"a\"))\n    assert response.status_code == 200\n\n\ndef test_mismatched_if_match_raises_instead_of_setting_a_status() -> None:\n    with pytest.raises(PreconditionFailed):\n        make_response(if_match=ETagSet([\"b\"]), etag=ETag(\"a\"))\n\n\ndef test_star_is_decided_by_exists_not_by_the_etag() -> None:\n    # The response has no ETag in either call.\n    response = make_response(if_match=ETagSet(star_tag=True), exists=True)\n    assert response.status_code == 200\n\n    with pytest.raises(PreconditionFailed):\n        make_response(if_match=ETagSet(star_tag=True), exists=False)\n\n\ndef test_if_unmodified_since_same_instant_passes_and_a_day_before_raises() -> None:\n    assert http_date(modified) == \"Sat, 26 Sep 2026 08:15:00 GMT\"\n    assert http_date(before) == \"Fri, 25 Sep 2026 08:15:00 GMT\"\n\n    response = make_response(if_unmodified_since=modified, last_modified=modified)\n    assert response.status_code == 200\n\n    with pytest.raises(PreconditionFailed):\n        make_response(if_unmodified_since=before, last_modified=modified)\n\n\ndef test_matching_if_match_wins_over_stale_if_unmodified_since() -> None:\n    response = make_response(\n        if_match=ETagSet([\"a\"]),\n        etag=ETag(\"a\"),\n        if_unmodified_since=before,\n        last_modified=modified,\n    )\n    assert response.status_code == 200\n```",
+  "ttft_ms": 119751,
+  "type": "result",
+  "duration_ms": 175624,
+  "uuid": "82be7a62-f226-4662-8410-75338bca9e1f",
+  "ttft_stream_ms": 1256,
+  "time_to_request_ms": 78,
+  "time_to_request_phases_ms": {
+   "other": 1,
+   "system_prompt": 0,
+   "resume_other": 0,
+   "process_user_input": 3,
+   "input_attachments": 13,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 0,
+   "init_message": 1,
+   "init_frame_send": 0,
+   "engine_pickup": 0,
+   "loop_entry": 19,
+   "message_prep": 0,
+   "model_config_wait": 0,
+   "autocompact": 0,
+   "request_announcements": 6,
+   "query_setup": 0,
+   "model_gates": 30,
+   "tool_schema_build": 1,
+   "message_normalization": 2,
+   "client_creation": 1,
+   "request_build": 0
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 1,
+  "time_to_request_cpu_ms": 65,
+  "time_to_request_major_faults": 2,
+  "input_attachments_detail": {
+   "slowest_producer": "at_mentioned_files",
+   "slowest_producer_ms": 11,
+   "cpu_ms": 21,
+   "major_faults": 2,
+   "setup_ms": 0,
+   "prompt_producers_ms": 11,
+   "ambient_start_ms": 0,
+   "ambient_wait_ms": 0,
+   "render_ms": 0,
+   "producers": 46,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 1,
+   "placement_ms": 0,
+   "render_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 0,
+   "new_schemas": 0
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 2,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 0,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 0,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1256,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-09T04:04:49.764Z"
+ }
+}

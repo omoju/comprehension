@@ -1,0 +1,23 @@
+# The live guide for hosted Countersign pages. The page itself is static; this answers "Ask the guide".
+# The Anthropic key is a secret, set once at a prompt and never written to a file:
+#     npx wrangler secret put ANTHROPIC_API_KEY
+name = "countersign-guide"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Where the published pages live. The Worker reads <PAGES_BASE><story>/ask.json and nothing else.
+PAGES_BASE = "https://omojumiller.com/comprehension/stories/"
+# The one site allowed to call this from a browser.
+ALLOWED_ORIGIN = "https://omojumiller.com"
+MODEL = "claude-opus-5-5"
+
+# At most 6 questions a minute from one address. The key's spending limit is the hard stop behind this.
+[[ratelimits]]
+name = "ASK_LIMIT"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 6
+  period = 60

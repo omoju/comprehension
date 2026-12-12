@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  /* Warm paper, dark ink and a clay accent, read from the public anthropic.com stylesheet on 11 Dec 2026:
+     ivory #faf9f5, slate #141413 / #3d3d3a / #5e5d59, cloud #b0aea5, ivory-dark #e8e6dc, clay #d97757, oat #e3dacc,
+     periwinkle #cde2fb / #184f95. The darker clay, olive, red and amber for text are derived from those so that
+     small text keeps a contrast of at least 4.5 to 1. The typefaces are stand-ins; theirs are not public. */
+  --paper: #faf9f5; --sheet: #ffffff; --ink: #141413; --muted: #5e5d59; --rule: #e8e6dc;
+  --route: #a8492a; --route-soft: #f6e9e2; --faint: #b0aea5; --accent: #d97757;
+  --add: #4f6b3a; --add-soft: #e8eedd; --del: #a33b32; --del-soft: #f7e3e0; --chg: #7d5a00; --chg-soft: #f0e6cf;
+  --read: #184f95; --read-soft: #cde2fb; --told: #3d3d3a; --told-soft: #e3dacc;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --paper: #141413; --sheet: #1f1e1d; --ink: #faf9f5; --muted: #b0aea5; --rule: #30302e;
+  --route: #e08a6d; --route-soft: #3a2820; --faint: #73726c; --accent: #d97757;
+  --add: #a8c08a; --add-soft: #262d1e; --del: #e58a80; --del-soft: #3a1f1c; --chg: #d9b96a; --chg-soft: #332a14;
+  --read: #90c3f6; --read-soft: #16283d; --told: #e8e6dc; --told-soft: #3d3d3a; color-scheme: dark } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans) }
+a { color: var(--route) }
+button { font: 500 14px/1 var(--sans); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 9px 14px; cursor: pointer }
+button:hover:not(:disabled) { border-color: var(--route) }
+button:disabled { color: var(--faint); cursor: default }
+button.primary { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+:focus-visible { outline: 2px solid var(--route); outline-offset: 2px }
+main:focus { outline: none }
+code, .mono { font: 13px/1.5 var(--mono) }
+/* in a title a name keeps the code typeface but not the box, so titles with and without names look alike */
+code.name, .said code, .account code { font: .86em/1.4 var(--mono); background: var(--paper); border: 1px solid var(--rule); padding: 1px 5px; border-radius: 4px; white-space: nowrap }
+h1 code.name, h2 code.name { font-size: .8em; background: none; border: 0; padding: 0 }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 20px 96px }
+.eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px }
+h1 { font: 400 clamp(28px, 3.6vw, 40px)/1.12 var(--serif); letter-spacing: -.01em; margin: 0 0 16px; text-wrap: balance }
+h2 { font: 400 24px/1.25 var(--serif); margin: 0 0 12px; text-wrap: balance }
+.lead { font: 18px/1.55 var(--serif); margin: 0 0 16px; max-width: 68ch }
+.label { font: 600 11.5px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px }
+.quote { border-left: 3px solid var(--accent); font: 17px/1.55 var(--serif); max-width: 70ch }
+.muted { color: var(--muted) }
+.pill { font: 500 12px/1 var(--sans); padding: 4px 8px; border-radius: 4px; white-space: nowrap; display: inline-block }
+.pill.matches { background: var(--add-soft); color: var(--add) }
+.pill.differs { background: var(--del-soft); color: var(--del) }
+.pill.notrun { background: var(--chg-soft); color: var(--chg) }
+.pill.extra { background: var(--route-soft); color: var(--route) }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; max-width: 760px }
+.count { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px }
+.count b { font: 600 24px/1.1 var(--serif); display: block }
+.count span { font-size: 13px; color: var(--muted) }
+.map { display: grid; gap: 8px; max-width: 900px }
+.maprow { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; gap: 12px; align-items: start; text-align: left; width: 100%; padding: 12px 14px; line-height: 1.5; font-weight: 400 }
+.maprow .says { font: 16px/1.45 var(--serif) }
+.maprow .shows { font-size: 13.5px; color: var(--muted); margin-top: 2px }
+.maprow .go { color: var(--route); font-size: 13px; white-space: nowrap }
+.cols { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 24px; align-items: start }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr } }
+.run { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; margin: 0 }
+.run dt { color: var(--muted) } .run dd { margin: 0; overflow-wrap: anywhere; min-width: 0 }
+.val { font: 13.5px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--paper) }
+.val.bad { background: var(--del-soft); color: var(--del) } .val.good { background: var(--add-soft); color: var(--add) }
+.runpick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px }
+.runpick button { padding: 8px 10px; font: 14px/1.45 var(--sans); text-align: left; font-weight: 400 }
+.runpick.told { flex-direction: column }
+.one { max-width: 760px }
+#run-card { border-radius: 8px; transition: box-shadow .3s }
+#run-card.flash { box-shadow: 0 0 0 3px var(--route) }
+.calls { margin: 10px 0 14px }
+.calls summary { cursor: pointer; color: var(--route); font-weight: 500; padding: 6px 0 }
+.calls ol { list-style: none; padding: 0; margin: 0 }
+.calls li { border-left: 2px solid var(--rule); padding: 4px 0 8px 10px; font-size: 13px; overflow-wrap: anywhere }
+.calls .ret { color: var(--muted) }
+a.ground { cursor: pointer; text-decoration: none }
+a.ground:hover { filter: brightness(.94); text-decoration: underline }
+.alltests { max-width: 900px; margin: 8px 0 14px }
+.alltests summary { cursor: pointer; color: var(--route); font-weight: 500; padding: 6px 0 }
+.alltests table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 6px }
+.alltests td, .alltests th { border-bottom: 1px solid var(--rule); padding: 6px 12px 6px 0; text-align: left; vertical-align: top }
+.alltests th { font: 600 11px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.alltests th.part { padding-top: 14px; color: var(--ink) }
+.small { font-size: 11.5px; overflow-wrap: anywhere }
+.deeper { display: block; margin-top: 16px; text-decoration: none; color: var(--ink); border-left: 3px solid var(--route) }
+.deeper:hover { border-color: var(--route) }
+.deeper .says { font: 16px/1.45 var(--serif); color: var(--route) }
+.deeper .shows { font-size: 13.5px; color: var(--muted); margin-top: 2px }
+.runpick button.fn { font: 12.5px var(--mono); padding: 6px 9px }
+.told { font: 16px/1.5 var(--serif) }
+.runpick button[aria-pressed="true"] { border-color: var(--route); background: var(--route-soft) }
+/* the map of this run: one spine, top to bottom; the road not taken leaves to the right */
+.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 }
+.flow li { position: relative; padding: 0 0 14px 22px }
+.flow li::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--rule) }
+.flow li:last-child::before { bottom: auto; height: 12px }
+.flow li::after { content: ""; position: absolute; left: 1px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--sheet); border: 2px solid var(--route) }
+.flow li.decision::after { border-radius: 2px; transform: rotate(45deg) }
+.flow li.end::after { background: var(--route) }
+.node { display: block; width: 100%; text-align: left; padding: 8px 10px; line-height: 1.45; font-weight: 400 }
+.node[aria-pressed="true"] { border-color: var(--route); background: var(--route-soft) }
+.node .q { font: 13px/1.45 var(--mono); overflow-wrap: anywhere }
+.node .a { font-weight: 600 }
+.node .tag { font: 500 11px/1 var(--sans); background: var(--add-soft); color: var(--add); padding: 2px 5px; border-radius: 3px; margin-left: 6px }
+.note { border-left: 3px solid var(--chg); max-width: 70ch; margin-bottom: 14px }
+.node .other { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px }
+.code { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden }
+.codehead { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--rule); font: 12.5px var(--mono); color: var(--muted); flex-wrap: wrap }
+.codehead .sides button { padding: 5px 9px; font-size: 12.5px }
+.codehead .sides button[aria-pressed="true"] { border-color: var(--route); background: var(--route-soft) }
+.lines { margin: 0; padding: 8px 0; overflow-x: auto; font: 12.5px/1.6 var(--mono) }
+.ln { display: grid; grid-template-columns: 44px 14px minmax(0, 1fr); white-space: pre }
+.ln .n { color: var(--faint); text-align: right; padding-right: 10px; user-select: none }
+.ln .d { color: var(--route) }
+.ln.add { background: var(--add-soft) } .ln.del { background: var(--del-soft) }
+.ln.lit { box-shadow: inset 3px 0 0 var(--route); background: var(--route-soft) }
+.ln.cold .t { color: var(--faint) }
+.legend { font-size: 12.5px; color: var(--muted); padding: 6px 10px; border-top: 1px solid var(--rule) }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px }
+.account { min-height: 220px; display: flex; flex-direction: column; justify-content: space-between }
+.account p { font: 16.5px/1.6 var(--serif); max-width: 68ch; margin: 0 0 10px }
+.account code { font-size: 13px; background: var(--paper); padding: 1px 4px; border-radius: 3px }
+textarea, input[type=text], select { width: 100%; font: 15px/1.5 var(--sans); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px }
+textarea { min-height: 72px; resize: vertical }
+.ask { max-width: 760px; margin-bottom: 14px }
+.ask label { display: block; font-weight: 500; margin-bottom: 4px }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--sheet); border-top: 1px solid var(--rule) }
+.bar .in { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+.dots { display: flex; gap: 5px; flex: 1; flex-wrap: wrap }
+.dots button { width: 26px; height: 8px; padding: 0; border-radius: 4px; border: 0; background: var(--rule) }
+.dots button.seen { background: var(--faint) } .dots button.on { background: var(--accent) }
+.where { font-size: 13px; color: var(--muted); white-space: nowrap }
+.guide { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px 16px; max-width: 860px; margin: 0 0 18px }
+.guide.plain { border-left-width: 1px } .guide.plain p { margin: 0; font: 16.5px/1.7 var(--serif) }
+.guide dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 14px; margin: 0 }
+.guide dt { font: 600 12px/1.6 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding-top: 3px }
+.guide dd { margin: 0; font: 16.5px/1.7 var(--serif) }
+@media (max-width: 700px) { .guide dl { grid-template-columns: 1fr } }
+.said code { font: 13px var(--mono); background: var(--paper); padding: 1px 4px; border-radius: 3px }
+.ground { font: 500 11px/1 var(--sans); padding: 3px 6px; border-radius: 10px; white-space: nowrap; text-decoration: none; vertical-align: 2px; border: 1px solid transparent }
+.ground.run { background: var(--add-soft); color: var(--add) } .ground.read { background: var(--read-soft); color: var(--read) }
+.ground.told { background: var(--told-soft); color: var(--told) }
+.hello { max-width: 70ch; margin: 0 0 18px } .hello p { margin: 0 0 10px }
+.legend { list-style: none; margin: 0; padding: 0 } .legend li { margin: 8px 0; font: 15px/1.45 var(--sans) } .legend .ground { vertical-align: 1px; margin-right: 4px }
+.kind { font: 600 15px/1.3 var(--sans); margin: 22px 0 8px }
+button.begin { font-size: 15px; padding: 10px 16px; border-radius: 8px }
+.ground.count { background: var(--add-soft); color: var(--add); cursor: pointer }
+.counted { display: block; margin: 8px 0 10px; padding: 10px 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; font: 14.5px/1.5 var(--sans, system-ui) }
+.counted ul { margin: 6px 0 0; padding-left: 20px }
+.counted li { margin: 3px 0 }
+/* the label's kind is also a class name used by larger blocks (.run, .count, .told): keep the label a label */
+.ground.run, .ground.count, .ground.told, .ground.read { display: inline-block; font: 500 11px/1 var(--sans); padding: 3px 6px; border: 1px solid transparent; border-radius: 10px; margin: 0; gap: 0 }
+.ground.guess { border: 1px dashed var(--faint); color: var(--muted) } .ground.unknown { border: 1px solid var(--faint); color: var(--muted) }
+a.ground:hover { border-color: currentColor }
+.agree { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule) }
+.agree button[aria-pressed="true"] { border-color: var(--route); background: var(--route-soft) }
+.agree input { flex: 1; min-width: 220px }
+.askguide { margin-top: 12px } .askrow { display: flex; gap: 8px } .askrow input { flex: 1 }
+.exchange { border-top: 1px solid var(--rule); padding: 10px 0 } .exchange p { margin: 0 0 6px; font: 16px/1.65 var(--serif) } .exchange .q { font: 500 14.5px/1.5 var(--sans) }
+.askoff { margin: 12px 0 0; font-size: 13px }
+.maprow.guided { grid-template-columns: 22px 108px minmax(0, 1fr) auto } .maprow .num { font: 600 15px/1.5 var(--serif); color: var(--muted) }
+.legend5 { max-width: 860px; line-height: 2 }
+.quiz .option { display: block; width: 100%; text-align: left; margin-bottom: 6px; line-height: 1.45; font-weight: 400; padding: 10px 12px }
+.record { font: 12.5px/1.5 var(--mono); white-space: pre-wrap; max-height: 260px; overflow: auto }
+</style>
+<body>
+<div class="wrap">
+  <p class="eyebrow" id="crumb"></p>
+  <main id="screen" tabindex="-1"></main>
+</div>
+<nav class="bar" aria-label="Screens"><div class="in">
+  <button id="back">Back</button>
+  <div class="dots" id="dots"></div>
+  <span class="where" id="where"></span>
+  <button id="next" class="primary">Next</button>
+</div></nav>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+// A hosted page names the address of its guide; a page served by approve_serve.py asks its own server.
+const ASK = document.querySelector('meta[name="guide-ask"]')?.content || "";
+const $ = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else if (v !== null && v !== false) e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) e.append(kid);
+  return e;
+};
+const STATUS = { matches: "Ran, matches", ran: "Ran", differs: "Ran, differs", notrun: "Not run", extra: "Not asked" };
+const PILL = { matches: "matches", ran: "matches", differs: "differs", notrun: "notrun", extra: "extra" };
+const STEPS = 6;  // how much of a run's path is on screen at once
+const plain = v => (v || "").replace(/^"(.*)"$/, "$1");
+const short = (v, k = 90) => v && v.length > k ? v.slice(0, k) + "…" : v;
+const plural = (k, word) => `${k} ${word}${k === 1 ? "" : "s"}`;
+const asked = D.rows.filter(r => r.group === "asked"), extra = D.rows.filter(r => r.group === "extra");
+const n = s => D.rows.filter(r => r.status === s).length;
+const state = { i: 0, seen: new Set([0]), pick: {}, side: {}, lit: {}, at: {}, chunk: {}, answers: {}, own: "", notrun: {}, decision: null, reason: "",
+  agree: {}, agreeNote: {}, tries: {}, asked: {}, asking: {}, draft: {}, live: null };
+
+// The guide (guide.py): a model's account of where to look and why, every sentence marked with what it rests on.
+// It orders the stops. It cannot remove one: every row the run produced gets its screen whether or not the guide names it.
+const G = D.guide, stopOf = Object.fromEntries((G ? G.stops : []).map(s => [s.id, s]));
+// The guide may say "does not know"; so may the person. "Not sure yet" is that, and it shows up again at the decision.
+const VIEW = { agree: "I agree", unsure: "I am not sure yet", disagree: "I do not agree" };
+const GROUND = { run: "Shown by the run", read: "Read", told: "Told", count: "Counted from the run", guess: "Guessed", unknown: "Does not know" };
+const PART = [["doing", "What this does"], ["why", "Why it matters"], ["look", "Where to look"], ["risk", "What could go wrong"], ["yours", "What is yours to decide"]];
+const order = G ? G.stops.map(s => s.id) : [];
+// Stops are walked in three groups: what no run covers, what nobody asked for, what ran. The guide orders each group.
+const KINDS = ["Not run", "Not asked for", "Ran"];
+const kindOf = id => { const r = D.rows.find(x => x.id === id); return !r || r.status === "notrun" ? 0 : r.status === "extra" ? 1 : 2; };
+const place = id => order.includes(id) ? order.indexOf(id) : order.length;
+const stops = [...D.rows.map(r => ({ id: r.id, name: r.says, draw: () => row(r) })),
+  ...(D.unrun.length ? [{ id: "unrun", name: "Changed, and reached by no run", draw: unrun }] : [])].sort((a, b) => kindOf(a.id) - kindOf(b.id) || place(a.id) - place(b.id));
+const QUIZ = (G ? G.questions : []).map(q => ({ ...q, options: [q.answer, ...q.wrong].map(o => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map(o => o[1]) }));
+
+const screens = [...(G ? [{ id: "hello", name: "The guide", draw: hello }] : []), { id: "start", name: "Start", draw: start }, { id: "map", name: "Where to look", draw: map },
+  ...stops, { id: "decide", name: "Your decision", draw: decide }];
+const go = i => { state.i = Math.max(0, Math.min(screens.length - 1, i)); state.seen.add(state.i); draw(); };
+const goTo = id => go(screens.findIndex(s => s.id === id));
+
+// One sentence of the guide and what it rests on. A ground with a cite leads to the thing cited.
+function said(s, stopId) {
+  const c = s.cite || {}, r = D.rows.find(x => x.id === stopId);
+  let to = null, tip = "";
+  if (s.ground === "run" && c.test) {
+    const owner = D.rows.find(x => x.runs.some(u => u.test.label === c.test));
+    tip = c.test;
+    if (owner) to = { onclick: e => { e.preventDefault(); showRun(owner.id, owner.runs.findIndex(u => u.test.label === c.test), owner.id !== stopId); }, href: "#" };
+  } else if (s.ground === "read" && c.spec) { tip = "The spec: " + ((D.rows.find(x => x.id === c.spec) || {}).says || c.spec); to = c.spec === stopId ? (D.spec.source.url ? { href: D.spec.source.url, target: "_blank", rel: "noopener" } : null) : { href: "#", onclick: e => { e.preventDefault(); goTo(c.spec); } }; }
+  else if (s.ground === "read" && c.file) { tip = `${c.file}, lines ${c.lines}`; to = { href: `${D.repo.url}/blob/${D.repo.head}/${c.file}#L${(c.lines || "").replace("-", "-L")}`, target: "_blank", rel: "noopener" }; }
+  else if (s.ground === "told") { tip = { description: "The pull request description", review: "A review or comment on the pull request", checks: "The checks on the pull request", note: "A note on this page" }[c.source] || ""; to = c.source === "note" ? null : { href: c.source === "checks" ? D.pr + "/checks" : D.pr, target: "_blank", rel: "noopener" }; }
+  else if (s.ground === "count") { tip = "Counted by this page from the run. No model produced the number. Click to see what was counted."; to = { href: "#", onclick: e => { e.preventDefault(); state.count = state.count === s.text ? null : s.text; draw(true); } }; }
+  else tip = s.ground === "guess" ? "The guide's own inference. Nothing here checks it." : "The guide says it does not know.";
+  const chip = $(to ? "a" : "span", { class: "ground " + s.ground, title: tip, ...(to || {}) }, GROUND[s.ground] + (to && s.ground === "run" ? " ↓" : ""));
+  return $("span", { class: "said" }, md(s.text, "span"), " ", chip, " ", s.ground === "count" && state.count === s.text ? counted(c.source) : null);
+}
+
+// What a "Counted from the run" sentence counted, listed, so the number can be checked item by item.
+function counted(key) {
+  const jump = (label, id) => $("li", {}, $("a", { href: "#", onclick: e => { e.preventDefault(); state.count = null; goTo(id); } }, label));
+  const items = key === "spec_not_run" ? D.rows.filter(r => r.group === "asked" && r.status === "notrun").map(r => jump(r.says, r.id))
+    : key === "unreached" ? [...D.unrun.map(u => $("li", { class: "mono" }, u.what)), jump("Open the screen for these", "unrun")]
+    : [$("li", {}, `${D.unchanged.passing} of the ${D.unchanged.count} tests whose result the change did not move pass. They are listed under "See all tests" on the screen "Where to look".`)];
+  return $("span", { class: "counted" }, $("span", { class: "muted" }, "Counted by this page from the run, with no model:"), $("ul", {}, items));
+}
+
+// Go to the run a sentence rests on: pick it, open its calls, bring it into view and mark it for a moment.
+function showRun(rowId, k, elsewhere) {
+  state.pick[rowId] = Math.max(0, k); state.calls = true;
+  if (elsewhere) goTo(rowId); else draw(true);
+  requestAnimationFrame(() => { const el = document.getElementById("run-card"); if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); });
+}
+
+// The calls of the run on show, from the trace: what went in, what came back, and the line it is on.
+function callsOf(u) {
+  const c = u.calls; if (!c) return null;
+  if (!c.total) return $("p", { class: "muted", style: "margin:8px 0 14px" }, "The trace recorded no calls into the project's code for this run. What you have is the test itself and its result.");
+  const arg = a => Object.entries(a).map(([k, v]) => `${k}=${v}`).join(", ");
+  return $("details", { class: "calls", ...(state.calls ? { open: "" } : {}), ontoggle: e => { state.calls = e.target.open; } },
+    $("summary", {}, `The calls in this run (${c.total})`),
+    $("p", { class: "muted", style: "margin:6px 0" }, "Recorded as the code ran. No model wrote any of this." + (c.total > c.shown.length ? ` The first ${c.shown.length} of ${c.total}, three levels deep.` : "")),
+    $("ol", {}, c.shown.map(k => $("li", { style: `margin-left:${(k.depth - 1) * 18}px` },
+      $("div", { class: "mono" }, $("b", {}, k.fn), `(${arg(k.args)})`),
+      $("div", { class: "mono ret" }, "→ ", k.returned || "nothing"),
+      k.file ? $("a", { class: "mono small", href: `${D.repo.url}/blob/${D.repo.head}/${k.file}#L${k.line}`, target: "_blank", rel: "noopener" }, `${k.file}, line ${k.line}`) : null))));
+}
+
+function guidePanel(id) {
+  const s = stopOf[id];
+  if (!s) return G ? $("div", { class: "sheet note" }, "The guide says nothing about this. It is here because the run put it here.") : null;
+  const n = order.indexOf(id) + 1, a = state.agree[id];
+  const vote = v => $("button", { "aria-pressed": String(a === v), onclick: () => { state.agree[id] = a === v ? null : v; draw(true); } }, VIEW[v]);
+  return $("section", { class: "guide", "aria-label": "The guide" },
+    $("p", { class: "label", style: "margin-top:0" }, `The guide · stop ${n} of ${order.length}`),
+    $("dl", {}, PART.map(([k, name]) => [$("dt", {}, name), $("dd", {}, (s[k] || []).map(x => said(x, id)))])),
+    $("div", { class: "agree" }, $("span", { class: "muted" }, "Having looked for yourself:"), vote("agree"), vote("unsure"), vote("disagree"),
+      a ? $("input", { type: "text", "aria-label": "A note on why", placeholder: "A note, if you want (kept in your record)", value: state.agreeNote[id] || "", oninput: e => { state.agreeNote[id] = e.target.value; } }) : null),
+    askBox(id));
+}
+
+// The live guide: only when the page is served by approve_serve.py, which answers POST ask with grounded sentences.
+function askBox(id) {
+  if (state.live === false) return $("p", { class: "muted askoff" }, "The live guide is available when the page is served with approve_serve.py.");
+  if (state.live === null) return null;
+  const send = async () => {
+    const q = (state.draft[id] || "").trim();
+    if (!q || state.asking[id]) return;
+    state.asking[id] = true; draw(true);
+    let got;
+    try {
+      const res = await fetch(ASK || "ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q, stop: id }) });
+      got = await res.json();
+      if (!res.ok) got = { error: got.error || `The guide could not answer (${res.status}).` };
+    } catch (e) { got = { error: "The guide could not be reached." }; }
+    (state.asked[id] = state.asked[id] || []).push({ question: q, ...got });
+    state.asking[id] = false; state.draft[id] = ""; draw(true);
+  };
+  return $("div", { class: "askguide" },
+    (state.asked[id] || []).map(x => $("div", { class: "exchange" }, $("p", { class: "q" }, x.question),
+      x.error ? $("p", { class: "muted" }, x.error) : $("p", {}, x.answer.map(s => said(s, id))),
+      x.downgraded ? $("p", { class: "muted" }, `${plural(x.downgraded, "sentence")} claimed a source that did not check out, and ${x.downgraded === 1 ? "is" : "are"} shown as guessed.`) : null)),
+    $("div", { class: "askrow" },
+      $("input", { type: "text", "aria-label": "Ask the guide about this stop", placeholder: "Ask the guide about this. What happens if…?", value: state.draft[id] || "",
+        oninput: e => { state.draft[id] = e.target.value; }, onkeydown: e => { if (e.key === "Enter") send(); } }),
+      $("button", { disabled: !!state.asking[id], onclick: send }, state.asking[id] ? "Asking…" : "Ask the guide")));
+}
+
+// The first screen: what the guide is, in what state, and how to read it. Nothing here is a sign-in.
+function hello() {
+  const model = G.meta && G.meta.model ? ` (${G.meta.model})` : "";
+  const how = [["run", "the traced run shows it. Click it to see the run."], ["count", "this page counted it from the run. No model produced the number."],
+    ["read", "it is in the spec or the code, at the place cited."], ["told", "someone said it, and nothing here checks it."],
+    ["guess", "the guide's own inference."], ["unknown", "the guide says it does not know."]];
+  return [
+    $("p", { class: "eyebrow" }, "Countersign"),
+    $("h1", {}, "The guide on this page is Claude"),
+    $("p", { class: "lead" }, "It answers live, and every sentence it writes is marked with what it rests on."),
+    $("div", { class: "sheet hello" },
+      $("p", {}, state.live ? `The guide wrote what is on this page in advance${model}. It is also live${state.liveModel ? ` (${state.liveModel})` : ""}: at every stop you can ask it a question, and it answers from this change's run, spec and code.`
+        : state.live === false ? `The guide wrote what is on this page in advance${model}. Live questions are off on this copy.` : `Checking whether the guide is live${model}…`),
+      $("p", { class: "label" }, "How to read it"),
+      $("ul", { class: "legend" }, how.map(([g, says]) => $("li", {}, $("span", { class: "ground " + g }, GROUND[g]), " ", says))),
+      $("p", { class: "muted", style: "margin:10px 0 0" }, "A sentence that claims a source which does not check out is shown as Guessed. The guide sets the order you see things in. It cannot remove anything, and the decision is yours.")),
+    $("p", {}, $("button", { class: "primary begin", onclick: () => go(1) }, "Begin")),
+    $("p", { class: "muted small" }, "An independent prototype. It is not an Anthropic product.")];
+}
+
+function start() {
+  const ran = n("matches") + n("differs") + n("ran");
+  const source = D.spec.source.url ? $("a", { href: D.spec.source.url }, D.spec.source.title) : D.spec.source.title;
+  return [
+    $("h1", {}, "Your approval is needed"),
+    $("p", { class: "lead" }, `This change to ${D.repo.name} was sent to you because a person has to stand behind it. `
+      + `It touches ${plural(D.size.functions, "function")} in ${plural(D.size.files, "file")}, with ${plural(D.size.tests, "test")}.`),
+    $("p", { class: "label" }, "What was asked"),
+    $("div", { class: "sheet quote" }, D.spec.asked),
+    $("p", { class: "muted" }, "From ", source, `, ${D.spec.source.kind}.`),
+    G ? [$("p", { class: "label" }, "How this got here"), $("div", { class: "sheet guide plain" }, $("p", {}, G.arrival.map(s => said(s, null))),
+      $("p", { class: "muted", style: "margin:8px 0 0" }, G.meta && G.meta.model ? `Written by the guide (${G.meta.model}). Each sentence is marked with what it rests on.` : "Each sentence is marked with what it rests on."))] : null,
+    $("p", { class: "label" }, "What you will go through"),
+    $("div", { class: "counts" },
+      $("div", { class: "count" }, $("b", {}, String(asked.length)), $("span", {}, "things the spec asks for")),
+      $("div", { class: "count" }, $("b", {}, String(ran)), $("span", {}, "of them have a run to show")),
+      $("div", { class: "count" }, $("b", {}, String(n("notrun"))), $("span", {}, "of them were run by nothing")),
+      $("div", { class: "count" }, $("b", {}, String(extra.length)), $("span", {}, "things the change does that the spec does not ask for")),
+      D.unrun.length ? $("div", { class: "count" }, $("b", {}, String(D.unrun.length)), $("span", {}, "changed places no run reaches")) : null),
+    $("p", { class: "muted", style: "margin-top:16px" }, (G ? "You go through them in three groups: what no run covers, what nobody asked for, and what ran. Inside each group the guide puts first what it thinks needs you most. You can go in any order, and nothing is left out. You finish with your decision. " : "You start at the list of what was asked, go through each one, and finish with your decision. ") + `${screens.length} screens.`),
+    deeper(null),
+  ];
+}
+
+function shows(r) {
+  if (r.status === "notrun") return r.why;
+  const u = r.runs[0];
+  if (u.expect != null) return `Given ${u.given}: before the change ${plain(u.before)}, after it ${plain(u.after)}. The spec expects ${plain(u.expect)}.`;
+  const names = r.runs.slice(0, 2).map(x => x.name).join("; ") + (r.runs.length > 2 ? "; …" : "");
+  if (u.tried) return `${plural(r.runs.length, "run")}. First: ${u.happened}` + (r.note ? " Read the note." : "");
+  return `${plural(r.runs.length, "run")}: ${names}.` + (r.note ? " Read the note." : "");
+}
+
+// Every test, before and after: closed until asked for. Those whose result changed come first.
+function allTests() {
+  const word = s => s === "pass" ? "pass" : "fail", cls = s => "pill " + (s === "pass" ? "matches" : "differs");
+  const changed = D.tests.filter(x => x.before !== x.after), same = D.tests.filter(x => x.before === x.after);
+  const rows = list => list.map(x => $("tr", {}, $("td", {}, $("div", {}, x.name), $("div", { class: "mono small muted" }, x.label)),
+    $("td", {}, $("span", { class: cls(x.before), title: x.before }, word(x.before))), $("td", {}, $("span", { class: cls(x.after), title: x.after }, word(x.after)))));
+  const part = (title, list) => list.length ? [$("tr", {}, $("th", { colspan: "3", class: "part" }, `${title} (${list.length})`)), rows(list)] : null;
+  return $("details", { class: "alltests" }, $("summary", {}, `See all ${plural(D.tests.length, "test")}, before and after the change`),
+    $("table", {}, $("thead", {}, $("tr", {}, $("th", {}, "Test"), $("th", {}, "Before"), $("th", {}, "After"))),
+      $("tbody", {}, part("Result changed", changed), part("Same result before and after", same))));
+}
+
+function map() {
+  const line = r => $("button", { class: "maprow", onclick: () => goTo(r.id) },
+    $("span", { class: "pill " + PILL[r.status] }, STATUS[r.status]),
+    $("span", {}, $("div", { class: "says" }, r.says), $("div", { class: "shows" }, shows(r))),
+    $("span", { class: "go" }, r.status === "notrun" ? "See why" : "See the run"));
+  const numbered = s => {
+    const r = D.rows.find(x => x.id === s.id), k = stops.indexOf(s) + 1;
+    return $("button", { class: "maprow guided", onclick: () => goTo(s.id) }, $("span", { class: "num" }, String(k)),
+      r ? $("span", { class: "pill " + PILL[r.status] }, STATUS[r.status]) : $("span", { class: "pill notrun" }, "Not run"),
+      $("span", {}, $("div", { class: "says" }, s.name), $("div", { class: "shows" }, r ? (r.group === "asked" ? "Asked for in the spec. " : "Not asked for in the spec. ") + shows(r)
+        : `The change edits ${plural(D.unrun.length, "place")} that no test goes through.`)),
+      $("span", { class: "go" }, state.seen.has(screens.findIndex(x => x.id === s.id)) ? "Opened" : "Open"));
+  };
+  const lists = G ? [
+    $("p", { class: "label" }, `All ${stops.length}, in three groups`),
+    $("p", { class: "muted", style: "margin-top:0" }, `The list comes from the run: ${plural(asked.length, "thing")} the spec asks for, ${extra.length} the change does unasked`
+      + (D.unrun.length ? ", and the changed places no run reaches" : "") + `. The groups come from the run. Inside each group the guide chose the order. It cannot take anything off the list.`),
+    KINDS.map((name, k) => { const mine = stops.filter(x => kindOf(x.id) === k);
+      return mine.length ? [$("h2", { class: "kind" }, `${name} · ${mine.length}`), $("div", { class: "map" }, mine.map(numbered))] : null; }),
+    $("p", { class: "label" }, "How to read the guide"),
+    $("p", { class: "legend5" }, "Every sentence the guide writes is marked with what it rests on: ",
+      Object.entries(GROUND).map(([k, v]) => [$("span", { class: "ground " + k }, v), " "]),
+      "Shown by the run and Read lead to the thing itself, so you can check. Told is someone's word. Guessed is the guide's own inference.")]
+    : [$("p", { class: "label" }, "Asked for in the spec"), $("div", { class: "map" }, asked.map(line)),
+      extra.length ? [$("p", { class: "label" }, "Done by the change, asked for by no line of the spec"), $("div", { class: "map" }, extra.map(line))] : null];
+  return [
+    $("h1", {}, "Where to look"),
+    $("p", { class: "lead" }, "Each thing the spec asks for, set against a real run of the code. Open any of them, or go through in order."),
+    lists,
+    $("p", { class: "label" }, "Everything else"),
+    !G && D.unrun.length ? $("p", { class: "muted" }, `${plural(D.unrun.length, "changed place")} no run reaches. `,
+      $("a", { href: "#", onclick: e => { e.preventDefault(); goTo("unrun"); } }, "See them"), ".") : null,
+    $("p", { class: "muted" }, `${plural(D.unchanged.count, "test")} gave the same result before and after the change (${D.unchanged.passing} passing).`),
+    allTests(),
+    D.spec.caveat ? $("div", { class: "sheet note" }, D.spec.caveat) : null,
+    $("p", { class: "muted" }, `The lines of the spec were written out ${D.spec.lines_written_by}.` + (D.spec.runs_written_by ? ` The plain account of each run was written ${D.spec.runs_written_by}.` : "")),
+  ];
+}
+
+// What the code pane shows: the step that was pressed, or else the first function of this run that the change edited.
+function target(r, u) {
+  const lit = state.lit[r.id];
+  if (lit) return lit;
+  const s = u.flow.find(f => f.kind === "step" && f.edited) || u.flow.find(f => f.kind === "step");
+  return s ? { file: s.file, start: s.line, end: s.end, name: s.fn, key: null } : null;
+}
+
+function codePane(r, u) {
+  const side = state.side[r.id] || "head", t = target(r, u);
+  if (!t && !r.base) return $("p", { class: "muted" }, "This run records no call into the changed code.");
+  const base = side === "base" && r.base;
+  let first, lines, changed, ran, name, file;
+  if (base) { first = r.base.start; lines = r.base.lines; changed = new Set(r.base.changed); ran = new Set(); name = r.base.fn; file = r.base.file; }
+  else {
+    const all = D.files[t.file] || []; let a = t.start, b = Math.max(t.end, t.start);
+    if (b - a > 44) { const mid = t.hl ? t.hl[0] : a; a = Math.max(t.start, mid - 14); b = Math.min(t.end, a + 44); }
+    first = a; lines = all.slice(a - 1, b); changed = new Set(D.changed[t.file] || []); ran = new Set(u.ran[t.file] || []); name = t.name; file = t.file;
+  }
+  const rev = base ? D.repo.base : D.repo.head;
+  const pick = which => $("button", { "aria-pressed": String(side === which), onclick: () => { state.side[r.id] = which; draw(true); } }, which === "head" ? "After the change" : "Before");
+  return $("div", { class: "code" },
+    $("div", { class: "codehead" }, $("a", { href: `${D.repo.url}/blob/${rev}/${file}#L${first}-L${first + lines.length - 1}` }, `${file} · ${name} · from line ${first}`),
+      r.base ? $("span", { class: "sides" }, pick("base"), " ", pick("head")) : null),
+    $("div", { class: "lines" }, lines.map((text, k) => {
+      const no = first + k, hot = !base && ran.has(no);
+      const cls = ["ln", changed.has(no) ? (base ? "del" : "add") : "", !base && t.hl && no >= t.hl[0] && no <= t.hl[1] ? "lit" : "",
+        !base && ran.size && !hot && text.trim() && !/^[\s})\];]*$/.test(text) ? "cold" : ""].join(" ");
+      return $("div", { class: cls }, $("span", { class: "n" }, String(no)), $("span", { class: "d" }, hot ? "•" : ""), $("span", { class: "t" }, text));
+    })),
+    $("div", { class: "legend" }, base ? "Tinted lines are the ones the change removed."
+      : "Tinted lines are the ones the change added." + (ran.size ? " • this run went through the line. Grey lines did not run." : "")));
+}
+
+function flowOf(r, u, pick) {
+  const key = r.id + ":" + pick, at = Math.min(state.at[key] || 0, Math.max(0, Math.ceil(u.flow.length / STEPS) - 1));
+  const light = t => { state.side[r.id] = "head"; state.lit[r.id] = state.lit[r.id] && state.lit[r.id].key === t.key ? null : t; draw(true); };
+  const on = k => String(!!state.lit[r.id] && state.lit[r.id].key === k);
+  let parent = null;
+  const nodes = u.flow.map((f, k) => {
+    const id = key + ":" + k;
+    if (f.kind === "step") {
+      parent = f;
+      return $("li", { style: `margin-left:${(f.depth - 1) * 14}px` }, $("button", { class: "node", "aria-pressed": on(id),
+        onclick: () => light({ file: f.file, start: f.line, end: f.end, name: f.fn, key: id }) },
+        $("span", { class: "q" }, f.fn), f.edited ? $("span", { class: "tag" }, "changed") : null,
+        f.returned ? $("span", { class: "other" }, "gave " + short(f.returned)) : null));
+    }
+    const p = parent || { line: f.line, end: f.end, fn: "", depth: 1 };
+    return $("li", { class: "decision", style: `margin-left:${(p.depth - 1) * 14}px` }, $("button", { class: "node", "aria-pressed": on(id),
+      onclick: () => light({ file: f.file, start: p.line, end: Math.max(p.end, f.end), hl: [f.line, f.end], name: p.fn, key: id }) },
+      $("span", { class: "q" }, short(f.question, 110) + " ? "), $("span", { class: "a" }, f.answer),
+      $("span", { class: "other" }, `Had it been ${f.side}: ${short(f.exit, 80)}`)));
+  });
+  const pages = Math.ceil(nodes.length / STEPS), shown = nodes.slice(at * STEPS, at * STEPS + STEPS);
+  if (at === pages - 1 || !pages) shown.push($("li", { class: "end" }, u.expect != null || u.fn && u.before !== u.after && u.before
+    ? $("div", {}, "It came back with ", $("span", { class: "val good" }, short(plain(u.after))), u.before !== u.after ? [" (before the change: ", $("span", { class: "val bad" }, short(plain(u.before))), ")"] : " (the same as before the change)")
+    : $("div", {}, `The test ${u.test.after === "pass" ? "passes" : "fails"}.`)));
+  const move = d => { state.at[key] = at + d; draw(true); };
+  return [$("ol", { class: "flow" }, shown),
+    pages > 1 ? $("div", { class: "pager" }, $("button", { disabled: at === 0, onclick: () => move(-1) }, "Earlier steps"),
+      $("span", { class: "muted" }, `part ${at + 1} of ${pages} · ${plural(nodes.length, "step")}`),
+      $("button", { disabled: at === pages - 1, onclick: () => move(1) }, "Later steps")) : null];
+}
+
+function md(text, tag = "p") {
+  const p = $(tag);
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  p.innerHTML = esc(text.replace(/^>\s?/gm, "")).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  return p;
+}
+
+function account(r) {
+  const ch = D.chapters[r.chapter];
+  if (!ch || !ch.md) return null;
+  const paras = ch.md.split(/\n\s*\n/).map(s => s.trim()).filter(s => s && !s.startsWith("#") && !s.startsWith("```"));
+  const k = Math.min(state.chunk[r.id] || 0, paras.length - 1);
+  const move = d => { state.chunk[r.id] = Math.max(0, Math.min(paras.length - 1, k + d)); draw(true); };
+  return [$("p", { class: "label" }, `The story of this part · ${ch.title}`),
+    $("div", { class: "sheet account" }, md(paras[k]),
+      $("div", { class: "pager" }, $("button", { disabled: k === 0, onclick: () => move(-1) }, "Earlier"),
+        $("span", { class: "muted" }, `passage ${k + 1} of ${paras.length}`),
+        $("button", { class: "primary", disabled: k === paras.length - 1, onclick: () => move(1) }, "Read on")))];
+}
+
+// The way into the full change story (CodeStories): this part's chapter when the story has one, else the whole story.
+function deeper(r, why) {
+  const ch = r && r.chapter ? D.chapters[r.chapter] : null;
+  return $("a", { class: "deeper sheet", href: ch ? `story.html#ch-${r.chapter}` : "story.html", target: "_blank", rel: "noopener" },
+    $("span", { class: "label", style: "margin:0 0 4px;display:block" }, "Go deeper"),
+    $("span", { class: "says" }, ch ? `Open the full story of this part: ${ch.title}` : "Open the full story of this change, and read the code"),
+    $("span", { class: "shows", style: "display:block" }, ch ? "The chapter, with the flow chart of the run and the code lighting up beside it as you read. Opens in a new tab."
+      : (why || "Every chapter of the change, with the flow chart of each run and the code lighting up beside it as you read.") + " Opens in a new tab."));
+}
+
+function row(r) {
+  const head = [$("p", {}, $("span", { class: "pill " + PILL[r.status] }, STATUS[r.status]), " ",
+    $("span", { class: "muted" }, r.group === "asked" ? "The spec asks for this" : "The spec does not ask for this")), $("h2", {}, r.says),
+    r.note ? $("div", { class: "sheet note" }, r.note) : null, guidePanel(r.id)];
+  if (r.status === "notrun") return [...head,
+    $("p", { class: "lead" }, r.why),
+    $("div", { class: "sheet", style: "max-width:70ch" }, "There is no run to show and no code to point at. Nothing that ran tells you whether this is true. Passing tests do not cover it."),
+    $("p", { class: "muted" }, "You will be asked what to do about this before you decide."),
+    deeper(null, "No run reached this, so no chapter of the story is about it. The whole story of the change is there to read, with the code on both sides.")];
+  const pick = Math.min(state.pick[r.id] || 0, r.runs.length - 1), u = r.runs[pick];
+  const picker = r.runs.length > 1 ? $("div", { class: "runpick" + (r.runs[0].tried ? " told" : "") }, r.runs.map((x, k) =>
+    $("button", { "aria-pressed": String(k === pick), onclick: () => { state.pick[r.id] = k; state.lit[r.id] = null; draw(true); } },
+      x.expect != null || !x.name ? Object.values(x.args).map(plain).join("  ·  ") : x.tried ? [$("b", {}, `Run ${k + 1}. `), x.tried] : x.name))) : null;
+  const was = s => s === "pass" ? "passed" : "failed", is = s => s === "pass" ? "passes" : "fails";
+  const summary = u.expect != null || (u.given == null && u.fn && r.base)
+    ? $("dl", { class: "run sheet" },
+        $("dt", {}, "Given"), $("dd", {}, u.given || Object.entries(u.args).map(([k, v]) => `${k} ${plain(v)}`).join(", ")),
+        $("dt", {}, "Before"), $("dd", {}, $("span", { class: "val" + (u.before !== u.after ? " bad" : "") }, plain(u.before))),
+        $("dt", {}, "After"), $("dd", {}, $("span", { class: "val good" }, plain(u.after))),
+        u.expect == null ? null : [$("dt", {}, "Spec expects"), $("dd", {}, $("span", { class: "val" }, plain(u.expect)), u.after === u.expect ? " The run matches." : " The run does not match.")],
+        $("dt", {}, "Its test"), $("dd", {}, `${was(u.test.before)} before, ${is(u.test.after)} after`))
+    : $("dl", { class: "run sheet" },
+        u.tried ? [$("dt", {}, "What was tried"), $("dd", { class: "told" }, u.tried), $("dt", {}, "What happened"), $("dd", { class: "told" }, u.happened)]
+          : [$("dt", {}, "What ran"), $("dd", {}, u.name)],
+        $("dt", {}, "Before"), $("dd", {}, $("span", { class: "val" + (u.test.before !== "pass" ? " bad" : "") }, `the test ${was(u.test.before)}`)),
+        $("dt", {}, "After"), $("dd", {}, $("span", { class: "val" + (u.test.after === "pass" ? " good" : " bad") }, `the test ${is(u.test.after)}`)),
+        $("dt", {}, "The test"), $("dd", { class: "mono" }, u.test.label));
+  const ch = D.chapters[r.chapter];
+  return [...head,
+    $("div", { class: "one" },
+      $("p", { class: "label", style: "margin-top:0" }, r.runs.length > 1 ? `The runs behind this (${r.runs.length})` : "The run"), picker,
+      $("div", { id: "run-card" }, summary, callsOf(u)),
+      deeper(r))];
+}
+
+function unrun() {
+  return [$("p", {}, $("span", { class: "pill notrun" }, "Not run"), " ", $("span", { class: "muted" }, "Changed code that no test goes through")),
+    $("h2", {}, "Changed, and reached by no run"),
+    $("p", { class: "lead" }, `The change edits ${plural(D.unrun.length, "place")} that no test goes through. Nothing that ran says anything about them.`),
+    guidePanel("unrun"),
+    $("div", { class: "map" }, D.unrun.map(u => $("div", { class: "sheet" }, $("div", { class: "mono" }, u.what), $("div", { class: "shows" }, u.check)))),
+    deeper(null, "No run reached these places, so no chapter of the story is about them. The whole story of the change is there to read, with the code on both sides.")];
+}
+
+function record() {
+  return { change: D.pr, title: D.title, head: D.repo.head, spec: D.spec.source.url || D.spec.source.title, decision: state.decision, reason: state.reason,
+    screens_opened: [...state.seen].sort((a, b) => a - b).map(i => screens[i].id), check_answers: state.answers,
+    not_run: state.notrun, own_questions: state.own,
+    guide: G ? { written_by: G.meta || null, order: order, agreed: Object.fromEntries(order.map(id => [id, { view: state.agree[id] || null, note: state.agreeNote[id] || "" }])),
+      questions: QUIZ.map((q, k) => ({ question: q.question, stop: q.stop, expected: q.answer, tries: state.tries[k] || [] })),
+      asked: state.asked } : null,
+    at: new Date().toISOString() };
+}
+
+function decide() {
+  const first = D.rows.find(r => r.runs.length && r.runs[0].expect != null);
+  const missing = D.rows.filter(r => r.status === "notrun");
+  const unopened = screens.map((s, i) => [s, i]).filter(([s, i]) => !state.seen.has(i) && s.id !== "decide");
+  const out = [$("h1", {}, "Your decision")];
+  if (unopened.length) out.push($("p", { class: "label" }, "Not opened yet"), $("div", { class: "map" }, unopened.map(([s, i]) =>
+    $("button", { class: "maprow", style: "grid-template-columns:minmax(0,1fr) auto", onclick: () => go(i) }, $("span", { class: "says" }, s.name), $("span", { class: "go" }, "Open")))));
+  const right = k => (state.tries[k] || []).includes(QUIZ[k].answer);
+  if (QUIZ.length) {
+    const k = QUIZ.findIndex((q, i) => !right(i)), done = QUIZ.filter((q, i) => right(i)).length;
+    out.push($("p", { class: "label" }, `Before you decide · ${done} of ${QUIZ.length} answered`));
+    if (k < 0) out.push($("p", { class: "muted" }, "You have answered all of them. Your answers are in your record."));
+    else {
+      const q = QUIZ[k], tries = state.tries[k] || [], last = tries[tries.length - 1];
+      out.push($("div", { class: "ask quiz" }, $("p", { class: "told", style: "margin:0 0 8px" }, q.question),
+        q.options.map(o => $("button", { class: "option", disabled: tries.includes(o), onclick: () => { (state.tries[k] = tries).push(o); draw(true); } }, o)),
+        last && last !== q.answer ? $("p", { class: "muted" }, "The page shows something else. ",
+          $("a", { href: "#", onclick: e => { e.preventDefault(); goTo(q.stop); } }, "Look at that stop again"), ", then choose again.") : null));
+    }
+  }
+  if (first && !QUIZ.length) {
+    const u = first.runs[0], got = (state.answers[first.id] || "").trim(), right = got && got === plain(u.after);
+    out.push($("p", { class: "label" }, "From the run"), $("div", { class: "ask" },
+      $("label", { for: "chk" }, `Given ${u.given}, what came back after the change?`),
+      $("input", { type: "text", id: "chk", value: state.answers[first.id] || "", oninput: e => { state.answers[first.id] = e.target.value; }, onchange: () => draw(true) }),
+      got ? $("p", { class: "muted" }, right ? "That is what the run shows." : $("span", {}, "The run shows something else. ", $("a", { href: "#", onclick: e => { e.preventDefault(); goTo(first.id); } }, "Look at the run again"), ".")) : null));
+  }
+  if (missing.length) out.push($("p", { class: "label" }, "Asked for, and not run"), missing.map(r => $("div", { class: "ask" },
+    $("label", { for: "nr-" + r.id }, r.says),
+    $("select", { id: "nr-" + r.id, onchange: e => { state.notrun[r.id] = e.target.value; draw(true); } },
+      ["", "I accept this without a run", "I want a run of this before approving", "This is not part of this change"].map(o =>
+        $("option", { value: o, selected: (state.notrun[r.id] || "") === o ? "" : null }, o || "Choose what to do about this"))))));
+  const unmarked = (G ? order : []).filter(id => !state.agree[id]), unsure = (G ? order : []).filter(id => state.agree[id] === "unsure");
+  for (const [v, label] of [[null, "You have not said what you think of these"], ["unsure", "You marked these: not sure yet. Settle each one before you decide"], ["disagree", "You marked these: do not agree"]]) {
+    const marked = (G ? order : []).filter(id => (state.agree[id] || null) === v);
+    if (marked.length) out.push($("p", { class: "label" }, label), $("div", { class: "map" }, marked.map(id =>
+      $("button", { class: "maprow", style: "grid-template-columns:minmax(0,1fr) auto", onclick: () => goTo(id) },
+        $("span", { class: "says" }, (screens.find(x => x.id === id) || {}).name || id, state.agreeNote[id] ? $("span", { class: "muted", style: "display:block;font-size:13px" }, state.agreeNote[id]) : null),
+        $("span", { class: "go" }, "Look again")))));
+  }
+  out.push($("p", { class: "label" }, "Your own questions"), $("div", { class: "ask" },
+    $("textarea", { "aria-label": "Your own questions", placeholder: "Anything the page did not answer.", oninput: e => { state.own = e.target.value; } }, state.own)));
+  const ready = !unopened.length && (QUIZ.length ? QUIZ.every((q, i) => right(i)) : (!first || (state.answers[first.id] || "").trim())) && missing.every(r => state.notrun[r.id]) && !unmarked.length && !unsure.length;
+  const choose = d => { state.decision = d; draw(true); };
+  out.push($("p", { class: "label" }, "Decide"),
+    ready ? null : $("p", { class: "muted" }, G ? "Open every screen. At each stop say whether you agree, and settle every one you marked not sure yet. Answer the questions, and choose what to do about each thing that was not run. Then you can decide."
+      : "Open every screen, answer the questions, and choose what to do about each thing that was not run. Then you can decide."),
+    $("div", { class: "ask" }, $("textarea", { "aria-label": "Your reason", placeholder: "Your reason, in a sentence.", oninput: e => { state.reason = e.target.value; } }, state.reason)),
+    $("div", {}, ["Approve", "Withhold", "Ask for another run"].map(d => [$("button", { disabled: !ready, class: state.decision === d ? "primary" : "", onclick: () => choose(d) }, d), " "])));
+  if (state.decision) {
+    const text = JSON.stringify(record(), null, 2);
+    out.push($("p", { class: "label" }, "Your record of this decision"),
+      $("div", { class: "sheet record" }, text),
+      $("p", { class: "muted" }, "This stays in your browser. Nothing is sent anywhere. ",
+        $("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: "approval-record.json" }, "Keep a copy"), "."));
+  }
+  return out;
+}
+
+// Names of code inside prose are set as code, wherever the prose came from (the spec, the guide, a note, an account
+// of a run). A name is: anything in backticks; a name with an underscore (make_conditional); a dotted name
+// (request.path); or a class the trace or the change names (SharedDataMiddleware).
+const CODE_NAMES = (() => {
+  const seen = new Set(), add = fn => String(fn || "").split(".").forEach(p => { if (/^[A-Z][a-z0-9]+[A-Z]\w*$/.test(p)) seen.add(p); });
+  (D.unrun || []).forEach(u => add(u.what));
+  (D.rows || []).forEach(r => (r.runs || []).forEach(u => { add(u.fn); ((u.calls || {}).shown || []).forEach(k => add(k.fn)); }));
+  return [...seen].sort((x, y) => y.length - x.length);
+})();
+const CODE_RE = new RegExp("`([^`\\n]+)`|(?<![\\w./-])((?:" + [...CODE_NAMES, "[A-Za-z_]\\w*"].join("|") + ")(?:\\.[A-Za-z_]\\w*)*(?:\\(\\))?)(?![\\w-])", "g");
+const isName = w => w.includes("_") && /[A-Za-z]/.test(w) || CODE_NAMES.some(n => w.split(/[.(]/).includes(n)) ||
+  /^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+(\(\))?$/.test(w) && w.split(".").some(p => p.length > 2);
+function markCode(root) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+    n.parentElement.closest("code, pre, input, textarea, button:not(.maprow), script, .mono, .val, .lines, .record, .code, .q, .codehead")
+      ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = [];
+  while (walk.nextNode()) nodes.push(walk.currentNode);
+  for (const node of nodes) {
+    const text = node.nodeValue, parts = [];
+    let last = 0, hit = false;
+    for (const m of text.matchAll(CODE_RE)) {
+      const name = m[1] ?? (isName(m[2]) ? m[2] : null);
+      if (name === null) continue;
+      parts.push(text.slice(last, m.index), $("code", { class: "name" }, name));
+      last = m.index + m[0].length; hit = true;
+    }
+    if (hit) node.replaceWith(...parts, text.slice(last));
+  }
+}
+
+function draw(keep) {
+  const s = screens[state.i], host = document.getElementById("screen"), y = window.scrollY;
+  host.replaceChildren(...[s.draw()].flat(Infinity).filter(Boolean));
+  if (s.id !== "hello" && !host.querySelector("a.deeper")) host.append(deeper(null));  // every screen has the way into the full story
+  markCode(host);
+  document.getElementById("crumb").replaceChildren(`${D.repo.name}${D.number ? " #" + D.number : ""} · `, $("a", { href: D.pr }, "open the pull request"));
+  document.getElementById("dots").replaceChildren(...screens.map((x, i) =>
+    $("button", { class: i === state.i ? "on" : state.seen.has(i) ? "seen" : "", title: x.name, "aria-label": `Screen ${i + 1}: ${x.name}`, onclick: () => go(i) })));
+  document.getElementById("where").textContent = `${state.i + 1} of ${screens.length}`;
+  document.getElementById("back").disabled = state.i === 0;
+  document.getElementById("next").disabled = state.i === screens.length - 1;
+  if (keep) window.scrollTo(0, y); else { window.scrollTo(0, 0); host.focus({ preventScroll: true }); }
+}
+document.getElementById("back").onclick = () => go(state.i - 1);
+document.getElementById("next").onclick = () => go(state.i + 1);
+document.addEventListener("keydown", e => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight") go(state.i + 1); else if (e.key === "ArrowLeft") go(state.i - 1);
+});
+draw();
+// approve_serve.py marks the page it serves; a page opened any other way has no live guide.
+if (G) {
+  // A hosted page asks its guide whether it is there, and which model answers; a local one is told by its server.
+  state.live = ASK ? null : !!document.querySelector('meta[name="guide-live"]');
+  draw(true);
+  fetch(ASK || "ask").then(r => r.ok ? r.json() : null).then(j => { state.live = !!(j && j.live); state.liveModel = j && j.model; })
+    .catch(() => { if (ASK) state.live = false; }).finally(() => draw(true));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+{
+  "source": {
+    "title": "pallets/werkzeug issue 3291: `make_conditional` has a lot of problems",
+    "url": "https://github.com/pallets/werkzeug/issues/3291",
+    "kind": "the issue that started the work"
+  },
+  "asked": "The method make_conditional both checks request conditions and applies ranges, and it does not follow the order and rules of the HTTP specification. The issue lists the faults and asks for the work to be split into two methods on the response, apply_conditions and apply_range, that get each of them right.",
+  "lines_written_by": "by a model from the issue, then checked against the tests",
+  "runs_written_by": "by a model from reading each test",
+  "caveat": "Every run calls apply_conditions, apply_range or send_file directly on a response built inside the test, and no run sends a request through a served application.",
+  "lines": [
+    {
+      "id": "s1",
+      "says": "Conditions apply to requests that change things, such as POST, and not only to GET and HEAD.",
+      "tests": [
+        "test_if_none_match_post"
+      ]
+    },
+    {
+      "id": "s2",
+      "says": "Conditions are checked before ranges are applied.",
+      "tests": [
+        "test_precondition_applied"
+      ],
+      "note": "The test sets the 304 status by hand and then calls apply_range. No changed test sends a condition and a range together through both methods."
+    },
+    {
+      "id": "s3",
+      "says": "An ETag is compared as strong or as weak depending on which header is being checked.",
+      "tests": [
+        "test_if_match_fail",
+        "test_if_none_match[",
+        "test_if_range_etag"
+      ]
+    },
+    {
+      "id": "s4",
+      "says": "The check for whether a response is still fresh says which of four outcomes applies (200, 304, 412 or 416), where before it answered only yes or no.",
+      "why_not_run": "The change does not alter what is_resource_modified returns. It marks the function as deprecated, the two new methods do their own checks, and the tests of is_resource_modified are removed. No changed test calls it."
+    },
+    {
+      "id": "s5",
+      "says": "A range is applied only when its unit is bytes.",
+      "tests": [
+        "test_other_unit"
+      ]
+    },
+    {
+      "id": "s6",
+      "says": "A response can only say that it accepts ranges in bytes. No other unit can be set.",
+      "why_not_run": "apply_range always sets Accept-Ranges to bytes and takes no value for it, and make_conditional now documents the argument as true or false. No changed test tries to set another value; test_advertise only checks that the value is bytes when nothing is passed."
+    },
+    {
+      "id": "s7",
+      "says": "If-Match takes precedence over If-Unmodified-Since, and If-None-Match takes precedence over If-Modified-Since.",
+      "tests": [
+        "test_if_match_precedence",
+        "test_if_none_match_precedence"
+      ]
+    },
+    {
+      "id": "s8",
+      "says": "The If-Unmodified-Since header is checked and not ignored.",
+      "tests": [
+        "test_if_unmodified_since"
+      ]
+    },
+    {
+      "id": "s9",
+      "says": "An If-Range date matches only when it equals the Last-Modified date exactly.",
+      "tests": [
+        "test_if_range_date"
+      ]
+    },
+    {
+      "id": "s10",
+      "says": "Checking a request's conditions does not add a Date header to the response.",
+      "why_not_run": "The change removes the code that set Date, and removes the old tests that expected it. No changed test checks that Date is absent."
+    },
+    {
+      "id": "s11",
+      "says": "Checking a request's conditions does not work out the length of the body a second time.",
+      "why_not_run": "The change removes the code in make_conditional that calculated Content-Length. No changed test checks this."
+    },
+    {
+      "id": "s12",
+      "says": "A failed precondition raises a 412 error, so the original body and headers are not sent.",
+      "tests": [
+        "test_if_match_fail",
+        "test_if_match_star_fail",
+        "test_if_unmodified_since_fail",
+        "test_if_none_match_post"
+      ],
+      "note": "The tests check that the error is raised. None looks at the body or headers of the 412 response that would be sent."
+    },
+    {
+      "id": "s13",
+      "says": "A Range header that makes no sense is ignored and the whole response is sent (200), where before it was an error (416).",
+      "why_not_run": "apply_range leaves the response alone when the Range header cannot be parsed. Every changed test builds its Range header from valid values, so none sends an invalid one."
+    },
+    {
+      "id": "s14",
+      "says": "A valid range that cannot be satisfied gives 416.",
+      "tests": [
+        "test_start_too_large"
+      ]
+    },
+    {
+      "id": "s15",
+      "says": "When several ranges are requested, only the first is used and the response is not 416.",
+      "tests": [
+        "test_only_first"
+      ]
+    },
+    {
+      "id": "s16",
+      "says": "A suffix range longer than the whole content is clamped to the whole content.",
+      "tests": [
+        "test_clamp_suffix"
+      ]
+    },
+    {
+      "id": "s17",
+      "says": "The ETag set is given the response's ETag itself and checks its weak or strong marker directly.",
+      "tests": [
+        "test_if_match_fail",
+        "test_if_none_match["
+      ],
+      "note": "These tests reach the ETag set through apply_conditions. No changed test calls contains_strong or contains_weak on its own."
+    },
+    {
+      "id": "s18",
+      "says": "The part that serves static files now goes through send_file, so it can refuse a failed condition (412) and send part of a file, as well as answer \"not changed\" (304).",
+      "why_not_run": "The change rewrites SharedDataMiddleware to call send_file. The pull request changes no test of the middleware, so no changed test exercises it."
+    },
+    {
+      "id": "s19",
+      "says": "send_file works out the length and other properties of an open file object from the file itself.",
+      "tests": [
+        "test_send_file.py::test_file"
+      ],
+      "note": "test_object also checks the length of an in-memory file."
+    }
+  ],
+  "runs": {
+    "test_if_match_fail": {
+      "tried": "Checked If-Match against a response in several cases, such as a different ETag and a weak ETag with the same value.",
+      "happened": "Each case raised a 412 Precondition Failed error."
+    },
+    "test_if_match_star_exists": {
+      "tried": "Checked If-Match set to * against a resource marked as existing.",
+      "happened": "The status stayed 200."
+    },
+    "test_if_match_star_fail": {
+      "tried": "Checked If-Match set to * against a resource marked as not existing.",
+      "happened": "It raised a 412 Precondition Failed error."
+    },
+    "test_if_match_precedence": {
+      "tried": "Sent an If-Match that matches together with an If-Unmodified-Since date that would fail on its own.",
+      "happened": "The status stayed 200, so If-Match decided and the date was not checked."
+    },
+    "test_apply_conditions.py::test_if_match": {
+      "tried": "Checked If-Match against a response with the same strong ETag.",
+      "happened": "The status stayed 200."
+    },
+    "test_if_unmodified_since_fail": {
+      "tried": "Checked an If-Unmodified-Since date one day before the response's Last-Modified date.",
+      "happened": "It raised a 412 Precondition Failed error."
+    },
+    "test_if_unmodified_since": {
+      "tried": "Checked If-Unmodified-Since in several cases, such as a date equal to Last-Modified and a response with no Last-Modified.",
+      "happened": "The status stayed 200 in each case."
+    },
+    "test_if_none_match_post": {
+      "tried": "Sent a POST request with an If-None-Match that matches the response's ETag.",
+      "happened": "It raised a 412 Precondition Failed error."
+    },
+    "test_if_none_match_star": {
+      "tried": "Checked If-None-Match set to * in two cases, a resource that exists and one that does not.",
+      "happened": "The status was 304 when it exists and 200 when it does not."
+    },
+    "test_if_none_match_precedence": {
+      "tried": "Sent an If-None-Match that does not match together with an If-Modified-Since date that would give 304 on its own.",
+      "happened": "The status stayed 200, so If-None-Match decided and the date was not checked."
+    },
+    "test_if_none_match": {
+      "tried": "Checked If-None-Match in several cases, such as the same ETag marked weak on the response and a different ETag.",
+      "happened": "The status was 304 when the values matched, weak or strong, and 200 when they did not."
+    },
+    "test_if_modified_since_post": {
+      "tried": "Sent a POST request with an If-Modified-Since date after the response's Last-Modified date.",
+      "happened": "The status stayed 200."
+    },
+    "test_if_modified_since": {
+      "tried": "Checked If-Modified-Since in several cases, such as a date equal to Last-Modified and a date one day before it.",
+      "happened": "The status was 304 when the response was not newer than the date, and 200 otherwise."
+    },
+    "test_advertise": {
+      "tried": "Called apply_range for a request with no Range header.",
+      "happened": "The status stayed 200, Accept-Ranges was bytes, and no Content-Range was set."
+    },
+    "test_apply_range.py::test_range": {
+      "tried": "Asked for the first five bytes of a ten byte response.",
+      "happened": "The status was 206, Content-Range was bytes 0-4/10, Content-Length was 5, and the body was 01234."
+    },
+    "test_clamp_stop": {
+      "tried": "Asked for a range that starts at byte 7 and ends far past the end of a ten byte response.",
+      "happened": "Content-Range was bytes 7-9/10 and Content-Length was 3."
+    },
+    "test_clamp_suffix": {
+      "tried": "Asked for the last 100 bytes of a ten byte response.",
+      "happened": "Content-Range was bytes 0-9/10 and Content-Length was 10."
+    },
+    "test_start_too_large": {
+      "tried": "Asked for a range that starts at byte 20 of a ten byte response.",
+      "happened": "It raised a 416 Range Not Satisfiable error."
+    },
+    "test_only_first": {
+      "tried": "Asked for two ranges in one request, bytes 0 to 4 and bytes 5 to 9.",
+      "happened": "Only the first was used: Content-Range was bytes 0-4/10 and Content-Length was 5."
+    },
+    "test_precondition_applied": {
+      "tried": "Asked for a range on a response whose status was already set to 304.",
+      "happened": "The status stayed 304 and the range was not applied."
+    },
+    "test_apply_range.py::test_post": {
+      "tried": "Sent a POST request with a Range header.",
+      "happened": "The status stayed 200."
+    },
+    "test_other_unit": {
+      "tried": "Asked for a range in a unit named other instead of bytes.",
+      "happened": "The status stayed 200."
+    },
+    "test_no_length": {
+      "tried": "Asked for a range on a response in two cases, one with no Content-Length and one with a Content-Length of 0.",
+      "happened": "The status stayed 200 in both."
+    },
+    "test_if_range_etag": {
+      "tried": "Asked for a range with an If-Range ETag in several cases, such as the same strong ETag on the response and the same value marked weak.",
+      "happened": "The status was 206 only for the same strong ETag, and 200 in every other case."
+    },
+    "test_if_range_date": {
+      "tried": "Asked for a range with an If-Range date in several cases, such as a Last-Modified equal to the date and one a day before it.",
+      "happened": "The status was 206 only when the two dates were equal, and 200 in every other case."
+    },
+    "test_send_file.py::test_file": {
+      "tried": "Passed an open file to send_file with no name, type or size given.",
+      "happened": "The response had the file's name, the text/plain type, a Content-Length of 6, and a Last-Modified date."
+    },
+    "test_send_file.py::test_object_mimetype_from_name": {
+      "tried": "Passed an in-memory file to send_file with the download name test.html.",
+      "happened": "The response type was text/html."
+    },
+    "test_send_file.py::test_object_attachment_requires_name": {
+      "tried": "Passed an in-memory file to send_file as an attachment, first without a download name and then with one.",
+      "happened": "Without a name it raised a TypeError, and with a name the Content-Disposition header named the file as an attachment."
+    },
+    "test_send_file.py::test_object": {
+      "tried": "Passed an in-memory file holding four bytes to send_file with no name or type given.",
+      "happened": "The response had no Content-Disposition, the application/octet-stream type, a Content-Length of 4, and no Last-Modified date."
+    }
+  },
+  "unasked_titles": {
+    "1": "If-Match is checked against the response's ETag: a match stays 200 and a mismatch is refused with 412.",
+    "2": "An If-None-Match that matches gives 304 on GET and 412 on POST.",
+    "3": "With no Range header the body is whole and Accept-Ranges is bytes. A valid byte range gives 206 with that part of the body.",
+    "4": "A range that runs past the end of the content is cut back to the end.",
+    "5": "A Range header is left unused on a 304, on a POST, and when the response has no length.",
+    "6": "send_file takes an open file object and fills in the name, type, length and date where the file gives them.",
+    "7": "The ETag that send_file gives a file on disk is built from its date and size only.",
+    "8": "send_from_directory still serves a file, now through the new send_file."
+  }
+}

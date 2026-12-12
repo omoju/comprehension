@@ -1,0 +1,190 @@
+{
+ "provider": "claude-cli",
+ "model": "claude-fable-5-2",
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 27450,
+  "cache_read_input_tokens": 1164,
+  "cache_creation_input_tokens": 264470
+ },
+ "cost": 5.3297688,
+ "text": "# Chapter 8 \u00b7 What still behaves the same: send_from_directory, and a failure that was already there\n\n> **Before:** The test id `test_from_directory[\u2026/werkzeug-6b4134a972/tests/res-test.txt]` embeds the head checkout's directory, so the base has no test by that name; that is why it reads as absent. `test_url_request_descriptors_hosts` fails on the base with `DID NOT RAISE SecurityError`.\n\n> **After:** `send_from_directory` joins the directory and `'test.txt'` with `safe_join` and hands the path to the new `send_file`. The response has `'inline; filename=test.txt'`, `text/plain`, Content-Length 6, status 200 after `apply_conditions` and `apply_range`, and the body reads `b'FOUND\\n'`. `test_url_request_descriptors_hosts` fails in the same way with the same message; its three `EnvironBuilder.__init__` calls are unmarked.\n\n## What walks in\n\nTwo things enter this last span, and neither is new.\n\nThe first is a directory as a `str`, `\u2026/werkzeug-6b4134a972/tests/res`, with the file name `'test.txt'` and a plain GET environ. [`test_from_directory`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L168-L175) sends them to `send_from_directory` and expects the body `FOUND`.\n\nThe second is a path and a base URL, `'/bar?foo=baz'` and `'http://example.com/test'`, handed to `Request.from_values` by a test that was failing before the change arrived.\n\nChapter 7 asked whether the two tests listed as absent before, or the one still failing after, are regressions. Neither is.\n\n## Absent by name only\n\n`test_from_directory` is parametrised with [`str(res_path)` as its first case](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L168-L171). pytest writes that string into the test's id, and the string is the absolute path of the checkout. The head runs in `werkzeug-6b4134a972`. The base runs in `werkzeug-671537e0e5`, as chapter 7's `test_etag` paths showed. So the id listed here cannot exist on the base.\n\nThe base has [the same two cases](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_send_file.py#L167-L170); the change did not edit them. By inference the `str` case runs there under a different name. The run's list does not show that name, so its base result is not in the evidence. The `Path` case has a stable id, `test_from_directory[directory1-path1]`, and passes before and after.\n\n`test_path[\u2026/index.html]` from chapter 6 is absent for the same reason. Its sibling `test_path[path0]` passes on both sides.\n\n> **For the reviewer:** Do not count the two \"absent before\" tests as new coverage or as a gap. They are the existing `str`-argument cases under ids that carry the checkout path. This run has no base result for them under the base's own ids. The proof below runs both `str` cases on each side.\n\n## The directory and the name, on the head\n\nEvery line of this test is head-only in the trace, because the id has no base run. This is what it shows.\n\n1. [`send_from_directory`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L554) calls [`safe_join`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/security.py#L143), which returns `\u2026/tests/res/test.txt`.\n2. It calls `send_file` with that `str`, `conditional=True`, `etag=True`, and every other argument at its default.\n3. `send_file` sets Content-Disposition, and `Response.__init__` receives `Headers([('Content-Disposition', 'inline; filename=test.txt')])`, `mimetype='text/plain'` and `direct_passthrough=True`.\n4. `call_on_close` registers the reader's `close`. Content-Length is set to `6`. A `ResponseCacheControl` gets `no-cache` and is assigned.\n5. A `Request` is built from the environ. `apply_conditions` returns `None`, `apply_range` returns `None`, and the status reads `200`.\n\nThe test then reads the data. The response is not yet a sequence, so `make_sequence` runs. `_iter_encoded` yields `b'FOUND\\n'`, and that is what `get_data` returns. `__exit__` closes the response.\n\n## Why the base gives the same answer\n\n`send_from_directory` is not in the change. It still hands a `str` path to `send_file`, and for a `str` path the two sides do the same work in a different order.\n\n| Step | Base | Head |\n|---|---|---|\n| Resolve the path, stat it, keep the size | [`abspath`, `os.stat`, `st_size`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L400-L414) | [the same, then open the file](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L404-L420) |\n| Name from the path | [`os.path.basename`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L418-L419) | [`os.path.basename`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L448-L449) |\n| Content-Disposition | [`inline` plus the name](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L451-L452) | [`inline` plus the name](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L475-L476) |\n| Content-Length | [from the stat](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L476-L477) | [from the stat](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L496-L497) |\n\nThe base [opened the file later](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L463-L464), just before wrapping it. The head opens it inside the path branch. The file that reaches the response is the same.\n\nThe trace has base evidence for these values, from the same file in chapter 7's `test_etag` run. Base `send_file` built `'inline; filename=test.txt'`, passed `mimetype='text/plain'`, and set Content-Length to `6`. The head's values in this span match.\n\nThe conditional step differs in route and agrees in outcome. This request carries no precondition and no Range header. On the head, `apply_conditions` has nothing to refuse, and `apply_range` [returns at its guard](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L737-L748) once it finds no range. Chapter 7 showed the base's `make_conditional` reaching 200 for the same kind of request.\n\nOne conditional outcome is also pinned by a shipped test. [`test_no_cache_conditional_default`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L123-L135) sends an If-Modified-Since later than the file's Last-Modified through `send_file` and expects 304. It passes before and after. The base got there through [`make_conditional`'s 304 branch](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L783-L791). The head gets there through [`apply_conditions`' last check](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L706-L713). That test's run is folded, so the two routes are read from the code. The proof sends the same request through `send_from_directory`.\n\nWhat differs inside this response and is not asserted by the test is chapter 7's ground: the ETag's shape and the missing Date header.\n\n## The failure that was already there\n\n[`test_url_request_descriptors_hosts`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_wrappers.py#L139) fails before and after. Its run appears in the trace only because it passes through `EnvironBuilder.__init__`, a function the change edited.\n\n[`Request.from_values`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/request.py#L168) is called three times. Each call builds an `EnvironBuilder` with `path='/bar?foo=baz'`, `method='GET'`, `headers=None`, and a base URL:\n\n- `'http://example.com/test'` returns `<Request 'http://example.com/test/bar?foo=baz' [GET]>`\n- `'https://example.com/test'` returns `<Request 'https://example.com/test/bar?foo=baz' [GET]>`\n- `'http://example.com/test'` again returns the first form\n\nThen the run ends: `raised DID NOT RAISE SecurityError`. That is the message `pytest.raises` gives when the code it wraps finishes without the expected exception. The trace does not show why the exception never comes.\n\nIt does show that the change has no part in it. No line of this run carries a `+`, `-` or `~` marker. The same calls happen with the same arguments and the same results on both sides. The only edit to `EnvironBuilder.__init__` is the `headers` annotation, which went from [`Headers | t.Iterable[tuple[str, str]] | None`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/test.py#L298) to [a form that also names `t.Mapping[str, str]`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/test.py#L298-L301). The test passes `headers=None`. The request modules, `wrappers/request.py` and `sansio/request.py`, are not in the diff.\n\n> **For the reviewer:** `test_url_request_descriptors_hosts` is red on both sides with an identical, unmarked run. This change does not cause it. Ask the author to confirm that the test also fails on the target branch, and track it separately.\n\n## What the passing count covers\n\n493 other tests in these files pass before and after. Their runs are folded.\n\nThat count is taken over tests that exist on both sides. The change deleted tests, and they are not in it. The `is_resource_modified` tests are gone from [`tests/test_http.py`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_http.py#L406-L462). The `make_conditional` tests are gone from `tests/test_wrappers.py`.\n\n> **For the reviewer:** Do not read \"493 pass on both sides\" as evidence for the deprecated paths. `Response.make_conditional` and the rewritten `SharedDataMiddleware` are reached by no test in the head run. Ask for one test through each before approving.\n\n## What walks out\n\nChapter 7's question is answered. The two absent tests have ids that contain the head checkout's directory, so they cannot exist under that name on the base. Their `Path` siblings pass on both sides. The wrappers test fails identically before and after, with no marked line in its run.\n\nThe data leaves as it would have before. A directory and a name become a 200 response with `'inline; filename=test.txt'`, `text/plain`, six bytes, and the body `b'FOUND\\n'`. A path and a base URL become `<Request 'http://example.com/test/bar?foo=baz' [GET]>`.\n\n```python proof\nfrom __future__ import annotations\n\nimport datetime\nimport pathlib\n\nfrom werkzeug.datastructures import Headers\nfrom werkzeug.http import http_date\nfrom werkzeug.test import EnvironBuilder\nfrom werkzeug.test import create_environ\nfrom werkzeug.utils import send_file\nfrom werkzeug.utils import send_from_directory\nfrom werkzeug.wrappers import Request\n\n# This file lives in tests/codestory/, the fixtures in tests/res/.\nres_path = pathlib.Path(__file__).parent.parent / \"res\"\nhtml_path = res_path / \"index.html\"\n\n\ndef test_send_from_directory_with_str_arguments_serves_the_file() -> None:\n    # The \"absent before\" case: a str directory and a str name.\n    with send_from_directory(str(res_path), \"test.txt\", create_environ()) as rv:\n        assert rv.status_code == 200\n        assert rv.headers[\"Content-Disposition\"] == \"inline; filename=test.txt\"\n        assert rv.mimetype == \"text/plain\"\n        assert rv.content_length == 6\n        assert rv.headers[\"Accept-Ranges\"] == \"bytes\"\n        assert \"no-cache\" in rv.headers[\"Cache-Control\"]\n        assert \"ETag\" in rv.headers\n        assert rv.direct_passthrough\n        rv.direct_passthrough = False\n        assert rv.data == b\"FOUND\\n\"\n\n\ndef test_send_file_with_str_path_serves_the_file() -> None:\n    # The other \"absent before\" case: test_path with a str path.\n    with send_file(str(html_path), create_environ()) as rv:\n        assert rv.status_code == 200\n        assert rv.mimetype == \"text/html\"\n        assert rv.content_length == html_path.stat().st_size\n        rv.direct_passthrough = False\n        assert rv.data == html_path.read_bytes()\n\n\ndef test_send_from_directory_still_answers_304_to_if_modified_since() -> None:\n    # Same request as the shipped test_no_cache_conditional_default, sent\n    # through send_from_directory. Old route and new route both end at 304.\n    environ = create_environ(\n        headers={\"If-Modified-Since\": http_date(datetime.datetime(2020, 7, 12))}\n    )\n\n    with send_from_directory(\n        str(res_path),\n        \"test.txt\",\n        environ,\n        last_modified=datetime.datetime(2020, 7, 11),\n    ) as rv:\n        assert rv.status_code == 304\n        assert \"no-cache\" in rv.headers[\"Cache-Control\"]\n\n\ndef test_environ_builder_headers_forms_build_the_same_environ() -> None:\n    # The only edit to EnvironBuilder.__init__ is the annotation on `headers`.\n    # A Headers object, a list of pairs and a mapping all behave as before.\n    forms = (\n        Headers([(\"X-Test\", \"1\")]),\n        [(\"X-Test\", \"1\")],\n        {\"X-Test\": \"1\"},\n    )\n\n    for headers in forms:\n        builder = EnvironBuilder(headers=headers)\n\n        try:\n            environ = builder.get_environ()\n        finally:\n            builder.close()\n\n        assert environ[\"HTTP_X_TEST\"] == \"1\"\n        assert environ[\"REQUEST_METHOD\"] == \"GET\"\n        assert environ[\"PATH_INFO\"] == \"/\"\n\n\ndef test_from_values_builds_the_same_request() -> None:\n    # The setup of the test that fails on both sides: the request it builds\n    # is the one the trace shows, before and after.\n    request = Request.from_values(\"/bar?foo=baz\", \"http://example.com/test\")\n    assert request.url == \"http://example.com/test/bar?foo=baz\"\n    assert request.method == \"GET\"\n\n    secure = Request.from_values(\"/bar?foo=baz\", \"https://example.com/test\")\n    assert secure.url == \"https://example.com/test/bar?foo=baz\"\n```",
+ "raw": {
+  "duration_api_ms": 254177,
+  "stop_reason": "end_turn",
+  "session_id": "117213e7-ddcb-4406-bf1f-e0138e68b076",
+  "total_cost_usd": 5.3297688,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 264470,
+   "cache_read_input_tokens": 1164,
+   "output_tokens": 27450,
+   "output_tokens_details": {
+    "thinking_tokens": 21644
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 264470,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 27450,
+     "cache_read_input_tokens": 1164,
+     "cache_creation_input_tokens": 264470,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 264470
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-fable-5-2": {
+    "inputTokens": 2,
+    "outputTokens": 27450,
+    "cacheReadInputTokens": 1164,
+    "cacheCreationInputTokens": 264470,
+    "webSearchRequests": 0,
+    "costUSD": 5.3297688,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 21644,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 264470,
+    "canonicalModel": "claude-fable-5-2",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# Chapter 8 \u00b7 What still behaves the same: send_from_directory, and a failure that was already there\n\n> **Before:** The test id `test_from_directory[\u2026/werkzeug-6b4134a972/tests/res-test.txt]` embeds the head checkout's directory, so the base has no test by that name; that is why it reads as absent. `test_url_request_descriptors_hosts` fails on the base with `DID NOT RAISE SecurityError`.\n\n> **After:** `send_from_directory` joins the directory and `'test.txt'` with `safe_join` and hands the path to the new `send_file`. The response has `'inline; filename=test.txt'`, `text/plain`, Content-Length 6, status 200 after `apply_conditions` and `apply_range`, and the body reads `b'FOUND\\n'`. `test_url_request_descriptors_hosts` fails in the same way with the same message; its three `EnvironBuilder.__init__` calls are unmarked.\n\n## What walks in\n\nTwo things enter this last span, and neither is new.\n\nThe first is a directory as a `str`, `\u2026/werkzeug-6b4134a972/tests/res`, with the file name `'test.txt'` and a plain GET environ. [`test_from_directory`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L168-L175) sends them to `send_from_directory` and expects the body `FOUND`.\n\nThe second is a path and a base URL, `'/bar?foo=baz'` and `'http://example.com/test'`, handed to `Request.from_values` by a test that was failing before the change arrived.\n\nChapter 7 asked whether the two tests listed as absent before, or the one still failing after, are regressions. Neither is.\n\n## Absent by name only\n\n`test_from_directory` is parametrised with [`str(res_path)` as its first case](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L168-L171). pytest writes that string into the test's id, and the string is the absolute path of the checkout. The head runs in `werkzeug-6b4134a972`. The base runs in `werkzeug-671537e0e5`, as chapter 7's `test_etag` paths showed. So the id listed here cannot exist on the base.\n\nThe base has [the same two cases](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_send_file.py#L167-L170); the change did not edit them. By inference the `str` case runs there under a different name. The run's list does not show that name, so its base result is not in the evidence. The `Path` case has a stable id, `test_from_directory[directory1-path1]`, and passes before and after.\n\n`test_path[\u2026/index.html]` from chapter 6 is absent for the same reason. Its sibling `test_path[path0]` passes on both sides.\n\n> **For the reviewer:** Do not count the two \"absent before\" tests as new coverage or as a gap. They are the existing `str`-argument cases under ids that carry the checkout path. This run has no base result for them under the base's own ids. The proof below runs both `str` cases on each side.\n\n## The directory and the name, on the head\n\nEvery line of this test is head-only in the trace, because the id has no base run. This is what it shows.\n\n1. [`send_from_directory`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L554) calls [`safe_join`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/security.py#L143), which returns `\u2026/tests/res/test.txt`.\n2. It calls `send_file` with that `str`, `conditional=True`, `etag=True`, and every other argument at its default.\n3. `send_file` sets Content-Disposition, and `Response.__init__` receives `Headers([('Content-Disposition', 'inline; filename=test.txt')])`, `mimetype='text/plain'` and `direct_passthrough=True`.\n4. `call_on_close` registers the reader's `close`. Content-Length is set to `6`. A `ResponseCacheControl` gets `no-cache` and is assigned.\n5. A `Request` is built from the environ. `apply_conditions` returns `None`, `apply_range` returns `None`, and the status reads `200`.\n\nThe test then reads the data. The response is not yet a sequence, so `make_sequence` runs. `_iter_encoded` yields `b'FOUND\\n'`, and that is what `get_data` returns. `__exit__` closes the response.\n\n## Why the base gives the same answer\n\n`send_from_directory` is not in the change. It still hands a `str` path to `send_file`, and for a `str` path the two sides do the same work in a different order.\n\n| Step | Base | Head |\n|---|---|---|\n| Resolve the path, stat it, keep the size | [`abspath`, `os.stat`, `st_size`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L400-L414) | [the same, then open the file](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L404-L420) |\n| Name from the path | [`os.path.basename`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L418-L419) | [`os.path.basename`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L448-L449) |\n| Content-Disposition | [`inline` plus the name](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L451-L452) | [`inline` plus the name](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L475-L476) |\n| Content-Length | [from the stat](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L476-L477) | [from the stat](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L496-L497) |\n\nThe base [opened the file later](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L463-L464), just before wrapping it. The head opens it inside the path branch. The file that reaches the response is the same.\n\nThe trace has base evidence for these values, from the same file in chapter 7's `test_etag` run. Base `send_file` built `'inline; filename=test.txt'`, passed `mimetype='text/plain'`, and set Content-Length to `6`. The head's values in this span match.\n\nThe conditional step differs in route and agrees in outcome. This request carries no precondition and no Range header. On the head, `apply_conditions` has nothing to refuse, and `apply_range` [returns at its guard](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L737-L748) once it finds no range. Chapter 7 showed the base's `make_conditional` reaching 200 for the same kind of request.\n\nOne conditional outcome is also pinned by a shipped test. [`test_no_cache_conditional_default`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L123-L135) sends an If-Modified-Since later than the file's Last-Modified through `send_file` and expects 304. It passes before and after. The base got there through [`make_conditional`'s 304 branch](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L783-L791). The head gets there through [`apply_conditions`' last check](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L706-L713). That test's run is folded, so the two routes are read from the code. The proof sends the same request through `send_from_directory`.\n\nWhat differs inside this response and is not asserted by the test is chapter 7's ground: the ETag's shape and the missing Date header.\n\n## The failure that was already there\n\n[`test_url_request_descriptors_hosts`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_wrappers.py#L139) fails before and after. Its run appears in the trace only because it passes through `EnvironBuilder.__init__`, a function the change edited.\n\n[`Request.from_values`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/request.py#L168) is called three times. Each call builds an `EnvironBuilder` with `path='/bar?foo=baz'`, `method='GET'`, `headers=None`, and a base URL:\n\n- `'http://example.com/test'` returns `<Request 'http://example.com/test/bar?foo=baz' [GET]>`\n- `'https://example.com/test'` returns `<Request 'https://example.com/test/bar?foo=baz' [GET]>`\n- `'http://example.com/test'` again returns the first form\n\nThen the run ends: `raised DID NOT RAISE SecurityError`. That is the message `pytest.raises` gives when the code it wraps finishes without the expected exception. The trace does not show why the exception never comes.\n\nIt does show that the change has no part in it. No line of this run carries a `+`, `-` or `~` marker. The same calls happen with the same arguments and the same results on both sides. The only edit to `EnvironBuilder.__init__` is the `headers` annotation, which went from [`Headers | t.Iterable[tuple[str, str]] | None`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/test.py#L298) to [a form that also names `t.Mapping[str, str]`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/test.py#L298-L301). The test passes `headers=None`. The request modules, `wrappers/request.py` and `sansio/request.py`, are not in the diff.\n\n> **For the reviewer:** `test_url_request_descriptors_hosts` is red on both sides with an identical, unmarked run. This change does not cause it. Ask the author to confirm that the test also fails on the target branch, and track it separately.\n\n## What the passing count covers\n\n493 other tests in these files pass before and after. Their runs are folded.\n\nThat count is taken over tests that exist on both sides. The change deleted tests, and they are not in it. The `is_resource_modified` tests are gone from [`tests/test_http.py`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_http.py#L406-L462). The `make_conditional` tests are gone from `tests/test_wrappers.py`.\n\n> **For the reviewer:** Do not read \"493 pass on both sides\" as evidence for the deprecated paths. `Response.make_conditional` and the rewritten `SharedDataMiddleware` are reached by no test in the head run. Ask for one test through each before approving.\n\n## What walks out\n\nChapter 7's question is answered. The two absent tests have ids that contain the head checkout's directory, so they cannot exist under that name on the base. Their `Path` siblings pass on both sides. The wrappers test fails identically before and after, with no marked line in its run.\n\nThe data leaves as it would have before. A directory and a name become a 200 response with `'inline; filename=test.txt'`, `text/plain`, six bytes, and the body `b'FOUND\\n'`. A path and a base URL become `<Request 'http://example.com/test/bar?foo=baz' [GET]>`.\n\n```python proof\nfrom __future__ import annotations\n\nimport datetime\nimport pathlib\n\nfrom werkzeug.datastructures import Headers\nfrom werkzeug.http import http_date\nfrom werkzeug.test import EnvironBuilder\nfrom werkzeug.test import create_environ\nfrom werkzeug.utils import send_file\nfrom werkzeug.utils import send_from_directory\nfrom werkzeug.wrappers import Request\n\n# This file lives in tests/codestory/, the fixtures in tests/res/.\nres_path = pathlib.Path(__file__).parent.parent / \"res\"\nhtml_path = res_path / \"index.html\"\n\n\ndef test_send_from_directory_with_str_arguments_serves_the_file() -> None:\n    # The \"absent before\" case: a str directory and a str name.\n    with send_from_directory(str(res_path), \"test.txt\", create_environ()) as rv:\n        assert rv.status_code == 200\n        assert rv.headers[\"Content-Disposition\"] == \"inline; filename=test.txt\"\n        assert rv.mimetype == \"text/plain\"\n        assert rv.content_length == 6\n        assert rv.headers[\"Accept-Ranges\"] == \"bytes\"\n        assert \"no-cache\" in rv.headers[\"Cache-Control\"]\n        assert \"ETag\" in rv.headers\n        assert rv.direct_passthrough\n        rv.direct_passthrough = False\n        assert rv.data == b\"FOUND\\n\"\n\n\ndef test_send_file_with_str_path_serves_the_file() -> None:\n    # The other \"absent before\" case: test_path with a str path.\n    with send_file(str(html_path), create_environ()) as rv:\n        assert rv.status_code == 200\n        assert rv.mimetype == \"text/html\"\n        assert rv.content_length == html_path.stat().st_size\n        rv.direct_passthrough = False\n        assert rv.data == html_path.read_bytes()\n\n\ndef test_send_from_directory_still_answers_304_to_if_modified_since() -> None:\n    # Same request as the shipped test_no_cache_conditional_default, sent\n    # through send_from_directory. Old route and new route both end at 304.\n    environ = create_environ(\n        headers={\"If-Modified-Since\": http_date(datetime.datetime(2020, 7, 12))}\n    )\n\n    with send_from_directory(\n        str(res_path),\n        \"test.txt\",\n        environ,\n        last_modified=datetime.datetime(2020, 7, 11),\n    ) as rv:\n        assert rv.status_code == 304\n        assert \"no-cache\" in rv.headers[\"Cache-Control\"]\n\n\ndef test_environ_builder_headers_forms_build_the_same_environ() -> None:\n    # The only edit to EnvironBuilder.__init__ is the annotation on `headers`.\n    # A Headers object, a list of pairs and a mapping all behave as before.\n    forms = (\n        Headers([(\"X-Test\", \"1\")]),\n        [(\"X-Test\", \"1\")],\n        {\"X-Test\": \"1\"},\n    )\n\n    for headers in forms:\n        builder = EnvironBuilder(headers=headers)\n\n        try:\n            environ = builder.get_environ()\n        finally:\n            builder.close()\n\n        assert environ[\"HTTP_X_TEST\"] == \"1\"\n        assert environ[\"REQUEST_METHOD\"] == \"GET\"\n        assert environ[\"PATH_INFO\"] == \"/\"\n\n\ndef test_from_values_builds_the_same_request() -> None:\n    # The setup of the test that fails on both sides: the request it builds\n    # is the one the trace shows, before and after.\n    request = Request.from_values(\"/bar?foo=baz\", \"http://example.com/test\")\n    assert request.url == \"http://example.com/test/bar?foo=baz\"\n    assert request.method == \"GET\"\n\n    secure = Request.from_values(\"/bar?foo=baz\", \"https://example.com/test\")\n    assert secure.url == \"https://example.com/test/bar?foo=baz\"\n```",
+  "ttft_ms": 202681,
+  "type": "result",
+  "duration_ms": 254254,
+  "uuid": "cef9e7c1-322a-4b59-b5c5-fceac04d4bf6",
+  "ttft_stream_ms": 1415,
+  "time_to_request_ms": 74,
+  "time_to_request_phases_ms": {
+   "other": 3,
+   "system_prompt": 0,
+   "resume_other": 0,
+   "process_user_input": 7,
+   "input_attachments": 23,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 0,
+   "init_message": 0,
+   "init_frame_send": 2,
+   "engine_pickup": 0,
+   "loop_entry": 20,
+   "message_prep": 2,
+   "model_config_wait": 0,
+   "autocompact": 1,
+   "request_announcements": 7,
+   "query_setup": 0,
+   "model_gates": 1,
+   "tool_schema_build": 1,
+   "message_normalization": 2,
+   "client_creation": 2,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 16,
+  "time_to_request_cpu_ms": 63,
+  "time_to_request_major_faults": 647,
+  "input_attachments_detail": {
+   "slowest_producer": "at_mentioned_files",
+   "slowest_producer_ms": 18,
+   "cpu_ms": 24,
+   "major_faults": 216,
+   "setup_ms": 0,
+   "prompt_producers_ms": 19,
+   "ambient_start_ms": 1,
+   "ambient_wait_ms": 1,
+   "render_ms": 0,
+   "producers": 46,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 1,
+   "placement_ms": 0,
+   "render_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 0,
+   "new_schemas": 0
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 2,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 0,
+   "cache_break_record_ms": 1,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1416,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-09T04:04:49.764Z"
+ }
+}

@@ -1,0 +1,1349 @@
+## test: tests/test_apply_conditions.py::test_if_match   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_match()  [tests/test_apply_conditions.py:49]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    ETagSet.__init__(self=<ETagSet>, strong_etags=['a'], weak_etags=None, star_tag=False)  [src/werkzeug/datastructures/etag.py:126] *
+      → None
+    … 4 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Match', '"a"')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → <ETag 'a' strong>
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"a"'>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → True
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"a"'>
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"a"'>
++     ETagSet.contains_strong(self=<ETagSet>, etag=<ETag 'a' strong>)  [src/werkzeug/datastructures/etag.py:198]
++       → True
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
+~   → None
+  (4 more cases of this test are recorded and not shown here: 4 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_match_fail[value0-etag0]   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_match_fail[value0-etag0]()  [tests/test_apply_conditions.py:53]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    … 3 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Match', '"b"')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → <ETag 'a' strong>
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"b"'>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → True
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"b"'>
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"b"'>
++     ETagSet.contains_strong(self=<ETagSet>, etag=<ETag 'a' strong>)  [src/werkzeug/datastructures/etag.py:198]
++       → False
++     HTTPException.__init__(self=<PreconditionFailed>, description=None, response=None)  [src/werkzeug/exceptions.py:80]
++       → None
++     → None
+~   → None
+  (19 more cases of this test are recorded and not shown here: 19 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_match_star_exists   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_match_star_exists()  [tests/test_apply_conditions.py:67]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    ETagSet.__init__(self=<ETagSet>, strong_etags=None, weak_etags=None, star_tag=True)  [src/werkzeug/datastructures/etag.py:126] *
+      → None
+    … 3 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Match', '*')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → None
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '*'>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → True
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '*'>
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
+~   → None
+  (4 more cases of this test are recorded and not shown here: 4 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_match_star_fail   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_match_star_fail()  [tests/test_apply_conditions.py:72]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    ETagSet.__init__(self=<ETagSet>, strong_etags=None, weak_etags=None, star_tag=True)  [src/werkzeug/datastructures/etag.py:126] *
+      → None
+    … 3 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Match', '*')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=False)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → None
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '*'>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → True
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '*'>
++     HTTPException.__init__(self=<PreconditionFailed>, description=None, response=None)  [src/werkzeug/exceptions.py:80]
++       → None
++     → None
+~   → None
+  (4 more cases of this test are recorded and not shown here: 4 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_unmodified_since[value0-last_modified0]   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_unmodified_since[value0-last_modified0]()  [tests/test_apply_conditions.py:82]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    … 3 unchanged calls (__init__, __setitem__, http_date)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Unmodified-Since', 'Sat, 26 Sep 2026 08:15:00 GMT')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → None
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc)
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc)
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → (various)
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
+~   → None
+  (14 more cases of this test are recorded and not shown here: 14 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_unmodified_since_fail   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_unmodified_since_fail()  [tests/test_apply_conditions.py:93]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    … 3 unchanged calls (__init__, __setitem__, http_date)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Unmodified-Since', 'Fri, 25 Sep 2026 08:15:00 GMT')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → None
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc)
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → datetime.datetime(2026, 9, 25, 8, 15, tzinfo=datetime.timezone.utc)
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → datetime.datetime(2026, 9, 25, 8, 15, tzinfo=datetime.timezone.utc)
++     HTTPException.__init__(self=<PreconditionFailed>, description=None, response=None)  [src/werkzeug/exceptions.py:80]
++       → None
++     → None
+~   → None
+  (4 more cases of this test are recorded and not shown here: 4 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_match_precedence   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_match_precedence()  [tests/test_apply_conditions.py:98]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    ETagSet.__init__(self=<ETagSet>, strong_etags=['a'], weak_etags=None, star_tag=False)  [src/werkzeug/datastructures/etag.py:126] *
+      → None
+    … 3 unchanged calls (__init__, to_header)
+    Headers.__setitem__(self=<Headers>, key='If-Match', value='"a"')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='If-Match', value='"a"')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    http_date(timestamp=datetime.datetime(2026, 9, 25, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/http.py:1062]
+-     _dt_as_utc(dt=datetime.datetime(2026, 9, 25, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/_internal.py:108]
+-       → datetime.datetime(2026, 9, 25, 8, 15, tzinfo=datetime.timezone.utc)
+      → 'Fri, 25 Sep 2026 08:15:00 GMT'
+    Headers.__setitem__(self=<Headers>, key='If-Unmodified-Since', value='Fri, 25 Sep 2026 08:15:00 GMT')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='If-Unmodified-Since', value='Fri, 25 Sep 2026 08:15:00 GMT')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Match', '"a"'), ('If-Unm...ce', 'Fri, 25 Sep 2026 08:15:00 GMT')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+-     iri_to_uri(iri='/')  [src/werkzeug/urls.py:116]
+-       → '/'
+-     EnvironBuilder.base_url(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:437]
+-       → None
+-     MultiDict.__init__(self=<MultiDict>, mapping=None)  [src/werkzeug/datastructures/structures.py:186]
+-       → None
+-     EnvironBuilder.args(self=<EnvironBuilder>, value=MultiDict([]))  [src/werkzeug/test.py:628]
+-       → None
+-     EnvironBuilder.input_stream(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:587]
+-       → None
+-     EnvironBuilder.content_length(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:509]
+-       → None
+      → None
+    EnvironBuilder.get_request(self=<EnvironBuilder>, cls=<NoneType>)  [src/werkzeug/test.py:764]
+-     EnvironBuilder.get_environ(self=<EnvironBuilder>)  [src/werkzeug/test.py:673]
+-       → {'HTTP_HOST': 'localhost', 'HTTP_IF_MATCH': '"a"', 'HTTP_IF_UNMODIFIED_SINCE': 'Fri, 25 Sep 2026 08:15:00 GMT', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', ...}
+-     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'HTTP_IF_MATCH': '"a"', 'HTTP_IF_UNMODIFIED_SINCE': 'Fri, 25 Sep 2026 08:15:00 GMT', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
+-       → None
+      → <Request 'http://localhost/' [GET]>
+    EnvironBuilder.__del__(self=<EnvironBuilder>)  [src/werkzeug/test.py:656]
+-     EnvironBuilder.close(self=<EnvironBuilder>)  [src/werkzeug/test.py:667]
+-       → None
+      → None
+    Response.__init__(self=<Response>, response='Hello, World!', status=None, headers=None, mimetype=None, content_type=None, direct_passthrough=False)  [src/werkzeug/wrappers/response.py:144]
+-     Response.__init__(self=<Response>, status=None, headers=None, mimetype=None, content_type=None)  [src/werkzeug/sansio/response.py:81]
+-       → None
+-     Response.set_data(self=<Response>, value='Hello, World!')  [src/werkzeug/wrappers/response.py:294]
+-       → None
+      → None
+    structure_property.__set__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, value=<ETag 'a' strong>)  [src/werkzeug/_header_property.py:231]
+-     ETag.__bool__(self=<ETag>)  [src/werkzeug/datastructures/etag.py:81]
+-       → True
+-     Response._set_etag(self=<Response>, value=<ETag 'a' strong>)  [src/werkzeug/sansio/response.py:593]
+-       → None
+      → None
+    header_property.__set__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, value=datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/_header_property.py:132]
+-     http_date(timestamp=datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/http.py:1062]
+-       → 'Sat, 26 Sep 2026 08:15:00 GMT'
+-     Headers.__setitem__(self=<Headers>, key='Last-Modified', value='Sat, 26 Sep 2026 08:15:00 GMT')  [src/werkzeug/datastructures/headers.py:496]
+-       → None
+      → None
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
+~   → None
+  (4 more cases of this test are recorded and not shown here: 4 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_none_match[value0-etag0-304]   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_none_match[value0-etag0-304]()  [tests/test_apply_conditions.py:108]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    … 3 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-None-Match', '"a"')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → <ETag 'a' strong>
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"a"'>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → True
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"a"'>
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"a"'>
++     ETagSet.contains_weak(self=<ETagSet>, etag=<ETag 'a' strong>)  [src/werkzeug/datastructures/etag.py:225]
++       → True
++     Response.status_code(self=<Response>, code=304)  [src/werkzeug/sansio/response.py:117]
++       → None
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 304
+~   → None
+  (24 more cases of this test are recorded and not shown here: 24 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_none_match_post   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_none_match_post()  [tests/test_apply_conditions.py:123]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    ETagSet.__init__(self=<ETagSet>, strong_etags=['a'], weak_etags=None, star_tag=False)  [src/werkzeug/datastructures/etag.py:126] *
+      → None
+    … 4 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='POST', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-None-Match', '"a"')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [POST]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → <ETag 'a' strong>
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [POST]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"a"'>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → True
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [POST]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"a"'>
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '"a"'>
++     ETagSet.contains_weak(self=<ETagSet>, etag=<ETag 'a' strong>)  [src/werkzeug/datastructures/etag.py:225]
++       → True
++     HTTPException.__init__(self=<PreconditionFailed>, description=None, response=None)  [src/werkzeug/exceptions.py:80]
++       → None
++     → None
+~   → None
+  (4 more cases of this test are recorded and not shown here: 4 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_none_match_star[True-304]   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_none_match_star[True-304]()  [tests/test_apply_conditions.py:128]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    ETagSet.__init__(self=<ETagSet>, strong_etags=None, weak_etags=None, star_tag=True)  [src/werkzeug/datastructures/etag.py:126] *
+      → None
+    … 3 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-None-Match', '*')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → None
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '*'>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → True
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <ETagSet '*'>
++     Response.status_code(self=<Response>, code=304)  [src/werkzeug/sansio/response.py:117]
++       → None
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 304
+~   → None
+  (9 more cases of this test are recorded and not shown here: 9 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_modified_since[value0-last_modified0-304]   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_modified_since[value0-last_modified0-304]()  [tests/test_apply_conditions.py:134]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    … 3 unchanged calls (__init__, __setitem__, http_date)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Modified-Since', 'Sat, 26 Sep 2026 08:15:00 GMT')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → None
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc)
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc)
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc)
++     Response.status_code(self=<Response>, code=304)  [src/werkzeug/sansio/response.py:117]
++       → None
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 304
+~   → None
+  (19 more cases of this test are recorded and not shown here: 19 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_modified_since_post   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_modified_since_post()  [tests/test_apply_conditions.py:150]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    … 3 unchanged calls (__init__, __setitem__, http_date)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='POST', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Modified-Since', 'Sun, 27 Sep 2026 08:15:00 GMT')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [POST]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     structure_property.__get__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++       → None
++     header_property.__get__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc)
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [POST]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <ETagSet ''>
++     ETagSet.__bool__(self=<ETagSet>)  [src/werkzeug/datastructures/etag.py:384]
++       → False
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
+~   → None
+  (4 more cases of this test are recorded and not shown here: 4 before fail, after pass)
+
+## test: tests/test_apply_conditions.py::test_if_none_match_precedence   (before: fail, after: pass)
+~ test: tests/test_apply_conditions.py::test_if_none_match_precedence()  [tests/test_apply_conditions.py:157]
+~   before raised AttributeError("'Response' object has no attribute 'apply_conditions'")
+    ETagSet.__init__(self=<ETagSet>, strong_etags=['b'], weak_etags=None, star_tag=False)  [src/werkzeug/datastructures/etag.py:126] *
+      → None
+    … 3 unchanged calls (__init__, to_header)
+    Headers.__setitem__(self=<Headers>, key='If-None-Match', value='"b"')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='If-None-Match', value='"b"')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    http_date(timestamp=datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/http.py:1062]
+-     _dt_as_utc(dt=datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/_internal.py:108]
+-       → datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc)
+      → 'Sat, 26 Sep 2026 08:15:00 GMT'
+    Headers.__setitem__(self=<Headers>, key='If-Modified-Since', value='Sat, 26 Sep 2026 08:15:00 GMT')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='If-Modified-Since', value='Sat, 26 Sep 2026 08:15:00 GMT')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-None-Match', '"b"'), ('I...ce', 'Sat, 26 Sep 2026 08:15:00 GMT')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+-     iri_to_uri(iri='/')  [src/werkzeug/urls.py:116]
+-       → '/'
+-     EnvironBuilder.base_url(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:437]
+-       → None
+-     MultiDict.__init__(self=<MultiDict>, mapping=None)  [src/werkzeug/datastructures/structures.py:186]
+-       → None
+-     EnvironBuilder.args(self=<EnvironBuilder>, value=MultiDict([]))  [src/werkzeug/test.py:628]
+-       → None
+-     EnvironBuilder.input_stream(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:587]
+-       → None
+-     EnvironBuilder.content_length(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:509]
+-       → None
+      → None
+    EnvironBuilder.get_request(self=<EnvironBuilder>, cls=<NoneType>)  [src/werkzeug/test.py:764]
+-     EnvironBuilder.get_environ(self=<EnvironBuilder>)  [src/werkzeug/test.py:673]
+-       → {'HTTP_HOST': 'localhost', 'HTTP_IF_MODIFIED_SINCE': 'Sat, 26 Sep 2026 08:15:00 GMT', 'HTTP_IF_NONE_MATCH': '"b"', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', ...}
+-     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'HTTP_IF_MODIFIED_SINCE': 'Sat, 26 Sep 2026 08:15:00 GMT', 'HTTP_IF_NONE_MATCH': '"b"', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
+-       → None
+      → <Request 'http://localhost/' [GET]>
+    EnvironBuilder.__del__(self=<EnvironBuilder>)  [src/werkzeug/test.py:656]
+-     EnvironBuilder.close(self=<EnvironBuilder>)  [src/werkzeug/test.py:667]
+-       → None
+      → None
+    Response.__init__(self=<Response>, response='Hello, World!', status=None, headers=None, mimetype=None, content_type=None, direct_passthrough=False)  [src/werkzeug/wrappers/response.py:144]
+-     Response.__init__(self=<Response>, status=None, headers=None, mimetype=None, content_type=None)  [src/werkzeug/sansio/response.py:81]
+-       → None
+-     Response.set_data(self=<Response>, value='Hello, World!')  [src/werkzeug/wrappers/response.py:294]
+-       → None
+      → None
+    structure_property.__set__(self=<structure_property>, obj=<Response 13 bytes [200 OK]>, value=<ETag 'a' strong>)  [src/werkzeug/_header_property.py:231]
+-     ETag.__bool__(self=<ETag>)  [src/werkzeug/datastructures/etag.py:81]
+-       → True
+-     Response._set_etag(self=<Response>, value=<ETag 'a' strong>)  [src/werkzeug/sansio/response.py:593]
+-       → None
+      → None
+    header_property.__set__(self=<header_property>, obj=<Response 13 bytes [200 OK]>, value=datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/_header_property.py:132]
+-     http_date(timestamp=datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/http.py:1062]
+-       → 'Sat, 26 Sep 2026 08:15:00 GMT'
+-     Headers.__setitem__(self=<Headers>, key='Last-Modified', value='Sat, 26 Sep 2026 08:15:00 GMT')  [src/werkzeug/datastructures/headers.py:496]
+-       → None
+      → None
++   Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
+~   → None
+  (4 more cases of this test are recorded and not shown here: 4 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_advertise   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_advertise()  [tests/test_apply_range.py:46]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 1 unchanged call (__init__)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value='bytes')  [src/werkzeug/_header_property.py:132]
++       → None
++     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++       → 200
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → None
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
++   header_property.__get__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++     Headers.__getitem__(self=<Headers>, key='Accept-Ranges')  [src/werkzeug/datastructures/headers.py:86]
++       → 'bytes'
++     → 'bytes'
++   structure_property.__get__(self=<structure_property>, obj=<Response 10 bytes [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++     Headers.get(self=<Headers>, key='Content-Range', default=None, type=None)  [src/werkzeug/datastructures/headers.py:125]
++       → None
++     ContentRange.from_header(cls=<type>, value=None)  [src/werkzeug/datastructures/range.py:425]
++       → <ContentRange >
++     make_structure_on_update(response=<Response 10 bytes [200 OK]>, key='Content-Range', cls=<type>)  [src/werkzeug/_header_property.py:275]
++       → <function make_structure_on_update.<locals>.on_update>
++     → <ContentRange >
++   ContentRange.__bool__(self=<ContentRange>)  [src/werkzeug/datastructures/range.py:485]
++     → False
+~   → None
+  (3 more cases of this test are recorded and not shown here: 3 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_range   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_range()  [tests/test_apply_range.py:56]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 2 unchanged calls (__init__, to_header)
+    Headers.__setitem__(self=<Headers>, key='Range', value='bytes=0-4')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='Range', value='bytes=0-4')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('Range', 'bytes=0-4')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+-     iri_to_uri(iri='/')  [src/werkzeug/urls.py:116]
+-       → '/'
+-     EnvironBuilder.base_url(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:437]
+-       → None
+-     MultiDict.__init__(self=<MultiDict>, mapping=None)  [src/werkzeug/datastructures/structures.py:186]
+-       → None
+-     EnvironBuilder.args(self=<EnvironBuilder>, value=MultiDict([]))  [src/werkzeug/test.py:628]
+-       → None
+-     EnvironBuilder.input_stream(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:587]
+-       → None
+-     EnvironBuilder.content_length(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:509]
+-       → None
+      → None
+    EnvironBuilder.get_request(self=<EnvironBuilder>, cls=<NoneType>)  [src/werkzeug/test.py:764]
+-     EnvironBuilder.get_environ(self=<EnvironBuilder>)  [src/werkzeug/test.py:673]
+-       → {'HTTP_HOST': 'localhost', 'HTTP_RANGE': 'bytes=0-4', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', ...}
+-     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'HTTP_RANGE': 'bytes=0-4', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
+-       → None
+      → <Request 'http://localhost/' [GET]>
+    EnvironBuilder.__del__(self=<EnvironBuilder>)  [src/werkzeug/test.py:656]
+-     EnvironBuilder.close(self=<EnvironBuilder>)  [src/werkzeug/test.py:667]
+-       → None
+      → None
+    Response.__init__(self=<Response>, response='0123456789', status=200, headers=None, mimetype=None, content_type=None, direct_passthrough=False)  [src/werkzeug/wrappers/response.py:144]
+-     Response.__init__(self=<Response>, status=200, headers=None, mimetype=None, content_type=None)  [src/werkzeug/sansio/response.py:81]
+-       → None
+-     Response.set_data(self=<Response>, value='0123456789')  [src/werkzeug/wrappers/response.py:294]
+-       → None
+      → None
+    structure_property.__set__(self=<structure_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:231]
+-     Headers.__delitem__(self=<Headers>, key='ETag')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
+    header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:132]
+-     Headers.__delitem__(self=<Headers>, key='Last-Modified')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 206
++   header_property.__get__(self=<header_property>, obj=<Response streamed [206 Partial Content]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++     → 'bytes'
++   structure_property.__get__(self=<structure_property>, obj=<Response streamed [206 Partial Content]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++     → <ContentRange bytes 0-4/10>
++   ContentRange.to_header(self=<ContentRange>)  [src/werkzeug/datastructures/range.py:473]
++     → 'bytes 0-4/10'
++   header_property.__get__(self=<header_property>, obj=<Response streamed [206 Partial Content]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++     → 5
++   Response.get_data(self=<Response>, as_text=True)  [src/werkzeug/wrappers/response.py:268]
++     → '01234'
+~   → None
+  (3 more cases of this test are recorded and not shown here: 3 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_clamp_stop   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_clamp_stop()  [tests/test_apply_range.py:65]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 3 unchanged calls (__init__, to_header)
+    Headers.__setitem__(self=<Headers>, key='Range', value='bytes=7-100')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='Range', value='bytes=7-100')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('Range', 'bytes=7-100')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+-     iri_to_uri(iri='/')  [src/werkzeug/urls.py:116]
+-       → '/'
+-     EnvironBuilder.base_url(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:437]
+-       → None
+-     MultiDict.__init__(self=<MultiDict>, mapping=None)  [src/werkzeug/datastructures/structures.py:186]
+-       → None
+-     EnvironBuilder.args(self=<EnvironBuilder>, value=MultiDict([]))  [src/werkzeug/test.py:628]
+-       → None
+-     EnvironBuilder.input_stream(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:587]
+-       → None
+-     EnvironBuilder.content_length(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:509]
+-       → None
+      → None
+    EnvironBuilder.get_request(self=<EnvironBuilder>, cls=<NoneType>)  [src/werkzeug/test.py:764]
+-     EnvironBuilder.get_environ(self=<EnvironBuilder>)  [src/werkzeug/test.py:673]
+-       → {'HTTP_HOST': 'localhost', 'HTTP_RANGE': 'bytes=7-100', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', ...}
+-     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'HTTP_RANGE': 'bytes=7-100', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
+-       → None
+      → <Request 'http://localhost/' [GET]>
+    EnvironBuilder.__del__(self=<EnvironBuilder>)  [src/werkzeug/test.py:656]
+-     EnvironBuilder.close(self=<EnvironBuilder>)  [src/werkzeug/test.py:667]
+-       → None
+      → None
+    Response.__init__(self=<Response>, response='0123456789', status=200, headers=None, mimetype=None, content_type=None, direct_passthrough=False)  [src/werkzeug/wrappers/response.py:144]
+-     Response.__init__(self=<Response>, status=200, headers=None, mimetype=None, content_type=None)  [src/werkzeug/sansio/response.py:81]
+-       → None
+-     Response.set_data(self=<Response>, value='0123456789')  [src/werkzeug/wrappers/response.py:294]
+-       → None
+      → None
+    structure_property.__set__(self=<structure_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:231]
+-     Headers.__delitem__(self=<Headers>, key='ETag')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
+    header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:132]
+-     Headers.__delitem__(self=<Headers>, key='Last-Modified')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     → None
++   structure_property.__get__(self=<structure_property>, obj=<Response streamed [206 Partial Content]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++     → <ContentRange bytes 7-9/10>
++   ContentRange.to_header(self=<ContentRange>)  [src/werkzeug/datastructures/range.py:473]
++     → 'bytes 7-9/10'
++   header_property.__get__(self=<header_property>, obj=<Response streamed [206 Partial Content]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++     → 3
+~   → None
+  (3 more cases of this test are recorded and not shown here: 3 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_clamp_suffix   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_clamp_suffix()  [tests/test_apply_range.py:71]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 3 unchanged calls (__init__, to_header)
+    Headers.__setitem__(self=<Headers>, key='Range', value='bytes=-100')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='Range', value='bytes=-100')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('Range', 'bytes=-100')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+-     iri_to_uri(iri='/')  [src/werkzeug/urls.py:116]
+-       → '/'
+-     EnvironBuilder.base_url(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:437]
+-       → None
+-     MultiDict.__init__(self=<MultiDict>, mapping=None)  [src/werkzeug/datastructures/structures.py:186]
+-       → None
+-     EnvironBuilder.args(self=<EnvironBuilder>, value=MultiDict([]))  [src/werkzeug/test.py:628]
+-       → None
+-     EnvironBuilder.input_stream(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:587]
+-       → None
+-     EnvironBuilder.content_length(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:509]
+-       → None
+      → None
+    EnvironBuilder.get_request(self=<EnvironBuilder>, cls=<NoneType>)  [src/werkzeug/test.py:764]
+-     EnvironBuilder.get_environ(self=<EnvironBuilder>)  [src/werkzeug/test.py:673]
+-       → {'HTTP_HOST': 'localhost', 'HTTP_RANGE': 'bytes=-100', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', ...}
+-     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'HTTP_RANGE': 'bytes=-100', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
+-       → None
+      → <Request 'http://localhost/' [GET]>
+    EnvironBuilder.__del__(self=<EnvironBuilder>)  [src/werkzeug/test.py:656]
+-     EnvironBuilder.close(self=<EnvironBuilder>)  [src/werkzeug/test.py:667]
+-       → None
+      → None
+    Response.__init__(self=<Response>, response='0123456789', status=200, headers=None, mimetype=None, content_type=None, direct_passthrough=False)  [src/werkzeug/wrappers/response.py:144]
+-     Response.__init__(self=<Response>, status=200, headers=None, mimetype=None, content_type=None)  [src/werkzeug/sansio/response.py:81]
+-       → None
+-     Response.set_data(self=<Response>, value='0123456789')  [src/werkzeug/wrappers/response.py:294]
+-       → None
+      → None
+    structure_property.__set__(self=<structure_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:231]
+-     Headers.__delitem__(self=<Headers>, key='ETag')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
+    header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:132]
+-     Headers.__delitem__(self=<Headers>, key='Last-Modified')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     → None
++   structure_property.__get__(self=<structure_property>, obj=<Response streamed [206 Partial Content]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++     → <ContentRange bytes 0-9/10>
++   ContentRange.to_header(self=<ContentRange>)  [src/werkzeug/datastructures/range.py:473]
++     → 'bytes 0-9/10'
++   header_property.__get__(self=<header_property>, obj=<Response streamed [206 Partial Content]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++     → 10
+~   → None
+  (3 more cases of this test are recorded and not shown here: 3 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_start_too_large   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_start_too_large()  [tests/test_apply_range.py:77]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 4 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('Range', 'bytes=20-')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value='bytes')  [src/werkzeug/_header_property.py:132]
++       → None
++     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++       → 200
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <Range 'bytes=20-'>
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → (various)
++     IfRange.__bool__(self=<IfRange>)  [src/werkzeug/datastructures/range.py:85]
++       → False
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <Range 'bytes=20-'>
++     Range.make_content_range(self=<Range>, length=10)  [src/werkzeug/datastructures/range.py:176] *
++       → None
++     RequestedRangeNotSatisfiable.__init__(self=<RequestedRangeNotSatisfiable>, length=10, units='bytes', description=None, response=None)  [src/werkzeug/exceptions.py:541]
++       → None
++     → None
+~   → None
+  (3 more cases of this test are recorded and not shown here: 3 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_only_first   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_only_first()  [tests/test_apply_range.py:82]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 3 unchanged calls (__init__, to_header)
+    Headers.__setitem__(self=<Headers>, key='Range', value='bytes=0-4,5-9')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='Range', value='bytes=0-4,5-9')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('Range', 'bytes=0-4,5-9')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+-     iri_to_uri(iri='/')  [src/werkzeug/urls.py:116]
+-       → '/'
+-     EnvironBuilder.base_url(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:437]
+-       → None
+-     MultiDict.__init__(self=<MultiDict>, mapping=None)  [src/werkzeug/datastructures/structures.py:186]
+-       → None
+-     EnvironBuilder.args(self=<EnvironBuilder>, value=MultiDict([]))  [src/werkzeug/test.py:628]
+-       → None
+-     EnvironBuilder.input_stream(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:587]
+-       → None
+-     EnvironBuilder.content_length(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:509]
+-       → None
+      → None
+    EnvironBuilder.get_request(self=<EnvironBuilder>, cls=<NoneType>)  [src/werkzeug/test.py:764]
+-     EnvironBuilder.get_environ(self=<EnvironBuilder>)  [src/werkzeug/test.py:673]
+-       → {'HTTP_HOST': 'localhost', 'HTTP_RANGE': 'bytes=0-4,5-9', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', ...}
+-     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'HTTP_RANGE': 'bytes=0-4,5-9', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
+-       → None
+      → <Request 'http://localhost/' [GET]>
+    EnvironBuilder.__del__(self=<EnvironBuilder>)  [src/werkzeug/test.py:656]
+-     EnvironBuilder.close(self=<EnvironBuilder>)  [src/werkzeug/test.py:667]
+-       → None
+      → None
+    Response.__init__(self=<Response>, response='0123456789', status=200, headers=None, mimetype=None, content_type=None, direct_passthrough=False)  [src/werkzeug/wrappers/response.py:144]
+-     Response.__init__(self=<Response>, status=200, headers=None, mimetype=None, content_type=None)  [src/werkzeug/sansio/response.py:81]
+-       → None
+-     Response.set_data(self=<Response>, value='0123456789')  [src/werkzeug/wrappers/response.py:294]
+-       → None
+      → None
+    structure_property.__set__(self=<structure_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:231]
+-     Headers.__delitem__(self=<Headers>, key='ETag')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
+    header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:132]
+-     Headers.__delitem__(self=<Headers>, key='Last-Modified')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     → None
++   structure_property.__get__(self=<structure_property>, obj=<Response streamed [206 Partial Content]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
++     → <ContentRange bytes 0-4/10>
++   ContentRange.to_header(self=<ContentRange>)  [src/werkzeug/datastructures/range.py:473]
++     → 'bytes 0-4/10'
++   header_property.__get__(self=<header_property>, obj=<Response streamed [206 Partial Content]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++     → 5
+~   → None
+  (3 more cases of this test are recorded and not shown here: 3 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_precondition_applied   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_precondition_applied()  [tests/test_apply_range.py:88]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 3 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('Range', 'bytes=0-4')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     header_property.__set__(self=<header_property>, obj=<Response 10 bytes [304 Not Modified]>, value='bytes')  [src/werkzeug/_header_property.py:132]
++       → None
++     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++       → 304
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 304
+~   → None
+  (3 more cases of this test are recorded and not shown here: 3 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_post   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_post()  [tests/test_apply_range.py:93]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 3 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='POST', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('Range', 'bytes=0-4')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [POST]>)  [src/werkzeug/wrappers/response.py:715] *
++     header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value='bytes')  [src/werkzeug/_header_property.py:132]
++       → None
++     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++       → 200
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
+~   → None
+  (3 more cases of this test are recorded and not shown here: 3 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_other_unit   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_other_unit()  [tests/test_apply_range.py:98]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 4 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('Range', 'other=0-4')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 5 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value='bytes')  [src/werkzeug/_header_property.py:132]
++       → None
++     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++       → 200
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <Range 'other=0-4'>
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → <Range 'other=0-4'>
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
+~   → None
+  (3 more cases of this test are recorded and not shown here: 3 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_no_length[None]   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_no_length[None]()  [tests/test_apply_range.py:103]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 3 unchanged calls (__init__, __setitem__, to_header)
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('Range', 'bytes=0-4')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+      … 6 unchanged calls (__init__, args, base_url, content_length, …)
+      → None
+    … 6 unchanged calls (__del__, __init__, __set__, get_request)
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value='bytes')  [src/werkzeug/_header_property.py:132]
++       → None
++     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++       → 200
++     header_property.__get__(self=<header_property>, obj=<Request 'http://localhost/' [GET]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++       → <Range 'bytes=0-4'>
++     header_property.__get__()  [src/werkzeug/_header_property.py:109]
++       → (various)
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 200
+~   → None
+  (7 more cases of this test are recorded and not shown here: 7 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_if_range_etag[etag0-206]   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_if_range_etag[etag0-206]()  [tests/test_apply_range.py:109]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 2 unchanged calls (__init__)
+    IfRange.to_header(self=<IfRange>)  [src/werkzeug/datastructures/range.py:75]
+-     ETag.__init__(self=<ETag>, value='a', weak=False)  [src/werkzeug/datastructures/etag.py:22]
+-       → None
+-     ETag.to_header(self=<ETag>)  [src/werkzeug/datastructures/etag.py:72]
+-       → '"a"'
+      → '"a"'
+    Headers.__setitem__(self=<Headers>, key='If-Range', value='"a"')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='If-Range', value='"a"')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    … 1 unchanged call (to_header)
+    Headers.__setitem__(self=<Headers>, key='Range', value='bytes=0-4')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='Range', value='bytes=0-4')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Range', '"a"'), ('Range', 'bytes=0-4')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+-     iri_to_uri(iri='/')  [src/werkzeug/urls.py:116]
+-       → '/'
+-     EnvironBuilder.base_url(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:437]
+-       → None
+-     MultiDict.__init__(self=<MultiDict>, mapping=None)  [src/werkzeug/datastructures/structures.py:186]
+-       → None
+-     EnvironBuilder.args(self=<EnvironBuilder>, value=MultiDict([]))  [src/werkzeug/test.py:628]
+-       → None
+-     EnvironBuilder.input_stream(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:587]
+-       → None
+-     EnvironBuilder.content_length(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:509]
+-       → None
+      → None
+    EnvironBuilder.get_request(self=<EnvironBuilder>, cls=<NoneType>)  [src/werkzeug/test.py:764]
+-     EnvironBuilder.get_environ(self=<EnvironBuilder>)  [src/werkzeug/test.py:673]
+-       → {'HTTP_HOST': 'localhost', 'HTTP_IF_RANGE': '"a"', 'HTTP_RANGE': 'bytes=0-4', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', ...}
+-     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'HTTP_IF_RANGE': '"a"', 'HTTP_RANGE': 'bytes=0-4', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
+-       → None
+      → <Request 'http://localhost/' [GET]>
+    EnvironBuilder.__del__(self=<EnvironBuilder>)  [src/werkzeug/test.py:656]
+-     EnvironBuilder.close(self=<EnvironBuilder>)  [src/werkzeug/test.py:667]
+-       → None
+      → None
+    Response.__init__(self=<Response>, response='0123456789', status=200, headers=None, mimetype=None, content_type=None, direct_passthrough=False)  [src/werkzeug/wrappers/response.py:144]
+-     Response.__init__(self=<Response>, status=200, headers=None, mimetype=None, content_type=None)  [src/werkzeug/sansio/response.py:81]
+-       → None
+-     Response.set_data(self=<Response>, value='0123456789')  [src/werkzeug/wrappers/response.py:294]
+-       → None
+      → None
+    structure_property.__set__(self=<structure_property>, obj=<Response 10 bytes [200 OK]>, value=<ETag 'a' strong>)  [src/werkzeug/_header_property.py:231]
+-     ETag.__bool__(self=<ETag>)  [src/werkzeug/datastructures/etag.py:81]
+-       → True
+-     Response._set_etag(self=<Response>, value=<ETag 'a' strong>)  [src/werkzeug/sansio/response.py:593]
+-       → None
+      → None
+    header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:132]
+-     Headers.__delitem__(self=<Headers>, key='Last-Modified')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 206
+~   → None
+  (15 more cases of this test are recorded and not shown here: 15 before fail, after pass)
+
+## test: tests/test_apply_range.py::test_if_range_date[last_modified0-206]   (before: fail, after: pass)
+~ test: tests/test_apply_range.py::test_if_range_date[last_modified0-206]()  [tests/test_apply_range.py:128]
+~   before raised AttributeError("'Response' object has no attribute 'apply_range'")
+    … 2 unchanged calls (__init__)
+    IfRange.to_header(self=<IfRange>)  [src/werkzeug/datastructures/range.py:75]
+-     http_date(timestamp=datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/http.py:1062]
+-       → 'Sat, 26 Sep 2026 08:15:00 GMT'
+      → 'Sat, 26 Sep 2026 08:15:00 GMT'
+    Headers.__setitem__(self=<Headers>, key='If-Range', value='Sat, 26 Sep 2026 08:15:00 GMT')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='If-Range', value='Sat, 26 Sep 2026 08:15:00 GMT')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    … 1 unchanged call (to_header)
+    Headers.__setitem__(self=<Headers>, key='Range', value='bytes=0-4')  [src/werkzeug/datastructures/headers.py:496]
+-     Headers.set(self=<Headers>, key='Range', value='bytes=0-4')  [src/werkzeug/datastructures/headers.py:389]
+-       → None
+      → None
+    EnvironBuilder.__init__(self=<EnvironBuilder>, path='/', base_url=None, query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=Headers([('If-Range', 'Sat, 26 Sep 2026 08:15:00 GMT'), ('Range', 'bytes=0-4')]), data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+-     iri_to_uri(iri='/')  [src/werkzeug/urls.py:116]
+-       → '/'
+-     EnvironBuilder.base_url(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:437]
+-       → None
+-     MultiDict.__init__(self=<MultiDict>, mapping=None)  [src/werkzeug/datastructures/structures.py:186]
+-       → None
+-     EnvironBuilder.args(self=<EnvironBuilder>, value=MultiDict([]))  [src/werkzeug/test.py:628]
+-       → None
+-     EnvironBuilder.input_stream(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:587]
+-       → None
+-     EnvironBuilder.content_length(self=<EnvironBuilder>, value=None)  [src/werkzeug/test.py:509]
+-       → None
+      → None
+    EnvironBuilder.get_request(self=<EnvironBuilder>, cls=<NoneType>)  [src/werkzeug/test.py:764]
+-     EnvironBuilder.get_environ(self=<EnvironBuilder>)  [src/werkzeug/test.py:673]
+-       → {'HTTP_HOST': 'localhost', 'HTTP_IF_RANGE': 'Sat, 26 Sep 2026 08:15:00 GMT', 'HTTP_RANGE': 'bytes=0-4', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', ...}
+-     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'HTTP_IF_RANGE': 'Sat, 26 Sep 2026 08:15:00 GMT', 'HTTP_RANGE': 'bytes=0-4', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
+-       → None
+      → <Request 'http://localhost/' [GET]>
+    EnvironBuilder.__del__(self=<EnvironBuilder>)  [src/werkzeug/test.py:656]
+-     EnvironBuilder.close(self=<EnvironBuilder>)  [src/werkzeug/test.py:667]
+-       → None
+      → None
+    Response.__init__(self=<Response>, response='0123456789', status=200, headers=None, mimetype=None, content_type=None, direct_passthrough=False)  [src/werkzeug/wrappers/response.py:144]
+-     Response.__init__(self=<Response>, status=200, headers=None, mimetype=None, content_type=None)  [src/werkzeug/sansio/response.py:81]
+-       → None
+-     Response.set_data(self=<Response>, value='0123456789')  [src/werkzeug/wrappers/response.py:294]
+-       → None
+      → None
+    structure_property.__set__(self=<structure_property>, obj=<Response 10 bytes [200 OK]>, value=None)  [src/werkzeug/_header_property.py:231]
+-     Headers.__delitem__(self=<Headers>, key='ETag')  [src/werkzeug/datastructures/headers.py:266]
+-       → None
+      → None
+    header_property.__set__(self=<header_property>, obj=<Response 10 bytes [200 OK]>, value=datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/_header_property.py:132]
+-     http_date(timestamp=datetime.datetime(2026, 9, 26, 8, 15, tzinfo=datetime.timezone.utc))  [src/werkzeug/http.py:1062]
+-       → 'Sat, 26 Sep 2026 08:15:00 GMT'
+-     Headers.__setitem__(self=<Headers>, key='Last-Modified', value='Sat, 26 Sep 2026 08:15:00 GMT')  [src/werkzeug/datastructures/headers.py:496]
+-       → None
+      → None
++   Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++     → None
++   Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++     → 206
+~   → None
+  (15 more cases of this test are recorded and not shown here: 15 before fail, after pass)
+
+## test: tests/test_send_file.py::test_path[/Users/omojumiller/dev/comprehension/demo-repos/.worktrees/werkzeug-6b4134a972/tests/res/index.html]   (before: absent, after: pass)
++ test: tests/test_send_file.py::test_path[/Users/omojumiller/dev/comprehension/demo-repos/.worktrees/werkzeug-6b4134a972/tests/res/index.html]()  [tests/test_send_file.py:22]
++   send_file(path_or_file='/Users/omojumiller/dev/comprehension/...rkzeug-6b4134a972/tests/res/index.html', environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, mimetype=None, as_attachment=False, download_name=None, conditional=True, etag=True, last_modified=None, max_age=None, use_x_sendfile=False, response_class=None, _root_path=None)  [src/werkzeug/utils.py:304] *
++     Headers.__init__(self=<Headers>, defaults=None)  [src/werkzeug/datastructures/headers.py:65]
++       → None
++     Headers.set(self=<Headers>, key='Content-Disposition', value='inline')  [src/werkzeug/datastructures/headers.py:389]
++       → None
++     wrap_file(environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, file=<_io.BufferedReader name='/Users/omoju...kzeug-6b4134a972/tests/res/index.html'>, buffer_size=8192)  [src/werkzeug/wsgi.py:282]
++       → <_io.BufferedReader name='/Users/omoju...kzeug-6b4134a972/tests/res/index.html'>
++     Response.__init__(self=<Response>, response=<_io.BufferedReader name='/Users/omoju...kzeug-6b4134a972/tests/res/index.html'>, status=None, headers=Headers([('Content-Disposition', 'inline; filename=index.html')]), mimetype='text/html', content_type=None, direct_passthrough=True)  [src/werkzeug/wrappers/response.py:144]
++       → None
++     Response.call_on_close(self=<Response>, func=<built-in method close of _io.BufferedReader object>)  [src/werkzeug/wrappers/response.py:179]
++       → <built-in method close of _io.BufferedReader object>
++     header_property.__set__(self=<header_property>, obj=<Response streamed [200 OK]>, value=124)  [src/werkzeug/_header_property.py:132]
++       → None
++     header_property.__set__()  [src/werkzeug/_header_property.py:132]
++       → None
++     ResponseCacheControl.__init__(self=<ResponseCacheControl>, values=None)  [src/werkzeug/datastructures/cache_control.py:297]
++       → None
++     ResponseCacheControl._set_directive(self=<ResponseCacheControl>, key='no-cache', value=True, convert=<class 'str'>)  [src/werkzeug/datastructures/cache_control.py:334]
++       → None
++     structure_property.__set__(self=<structure_property>, obj=<Response streamed [200 OK]>, value=<ResponseCacheControl no-cache=None>)  [src/werkzeug/_header_property.py:231]
++       → None
++     structure_property.__set__()  [src/werkzeug/_header_property.py:231]
++       → None
++     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
++       → None
++     Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++       → None
++     Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++       → None
++     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++       → 200
++     → <Response streamed [200 OK]>
++   Response.__enter__(self=<Response>)  [src/werkzeug/wrappers/response.py:407]
++     → <Response streamed [200 OK]>
++   Response.mimetype(self=<Response>)  [src/werkzeug/sansio/response.py:267]
++     Headers.get(self=<Headers>, key='Content-Type', default=None, type=None)  [src/werkzeug/datastructures/headers.py:125]
++       → 'text/html; charset=utf-8'
++     → 'text/html'
++   Response.get_data(self=<Response>, as_text=False)  [src/werkzeug/wrappers/response.py:268]
++     Response._ensure_sequence(self=<Response>, mutable=False)  [src/werkzeug/wrappers/response.py:316]
++       → None
++     Response.iter_encoded(self=<Response>)  [src/werkzeug/wrappers/response.py:358]
++       → <generator object _iter_encoded>
++     _iter_encoded(iterable=[b'<!doctype html>\n', b'<html lang="en">\n', b'<head>\n', b'    <meta charset="UTF-8">\n', b'    <title>Title</title>\n', b'</head>\n', ...])  [src/werkzeug/wrappers/response.py:27]
++       → b'<!doctype html>\n'
++     _iter_encoded()  [src/werkzeug/wrappers/response.py:27]
++       → (various)
++     → b'<!doctype html>\n<html lang="en">\n<...n</head>\n<body>\n\n</body>\n</html>\n'
++   Response.__exit__(self=<Response>, exc_type=None, exc_val=None, exc_tb=None)  [src/werkzeug/wrappers/response.py:410]
++     Response.close(self=<Response>)  [src/werkzeug/wrappers/response.py:395]
++       → None
++     → None
++   → None
+  (1 more cases of this test are recorded and not shown here: 1 before absent, after pass)
+
+## test: tests/test_send_file.py::test_file   (before: fail, after: pass)
+~ test: tests/test_send_file.py::test_file()  [tests/test_send_file.py:44]
+~   before raised TypeError("Unable to detect the MIME t...instead of a file, or set 'mimetype'.")
+~   send_file(path_or_file=<_io.BufferedReader name='/Users/omoju...erkzeug-6b4134a972/tests/res/test.txt'>, environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, mimetype=None, as_attachment=False, download_name=None, conditional=True, etag=True, last_modified=None, max_age=None, use_x_sendfile=False, response_class=None, _root_path=None)  [src/werkzeug/utils.py:304] *
+~     before: (path_or_file=<_io.BufferedReader name='/Users/omoju...erkzeug-671537e0e5/tests/res/test.txt'>, environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, mimetype=None, as_attachment=False, download_name=None, conditional=True, etag=True, last_modified=None, max_age=None, use_x_sendfile=False, response_class=None, _root_path=None)
+~     before → None
+      … 1 unchanged call (__init__)
++     Headers.set(self=<Headers>, key='Content-Disposition', value='inline')  [src/werkzeug/datastructures/headers.py:389]
++       → None
++     wrap_file(environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, file=<_io.BufferedReader name='/Users/omoju...erkzeug-6b4134a972/tests/res/test.txt'>, buffer_size=8192)  [src/werkzeug/wsgi.py:282]
++       → <_io.BufferedReader name='/Users/omoju...erkzeug-6b4134a972/tests/res/test.txt'>
++     Response.__init__(self=<Response>, response=<_io.BufferedReader name='/Users/omoju...erkzeug-6b4134a972/tests/res/test.txt'>, status=None, headers=Headers([('Content-Disposition', 'inline; filename=test.txt')]), mimetype='text/plain', content_type=None, direct_passthrough=True)  [src/werkzeug/wrappers/response.py:144]
++       → None
++     Response.call_on_close(self=<Response>, func=<built-in method close of _io.BufferedReader object>)  [src/werkzeug/wrappers/response.py:179]
++       → <built-in method close of _io.BufferedReader object>
++     header_property.__set__(self=<header_property>, obj=<Response streamed [200 OK]>, value=6)  [src/werkzeug/_header_property.py:132]
++       → None
++     header_property.__set__()  [src/werkzeug/_header_property.py:132]
++       → None
++     ResponseCacheControl.__init__(self=<ResponseCacheControl>, values=None)  [src/werkzeug/datastructures/cache_control.py:297]
++       → None
++     ResponseCacheControl._set_directive(self=<ResponseCacheControl>, key='no-cache', value=True, convert=<class 'str'>)  [src/werkzeug/datastructures/cache_control.py:334]
++       → None
++     structure_property.__set__(self=<structure_property>, obj=<Response streamed [200 OK]>, value=<ResponseCacheControl no-cache=None>)  [src/werkzeug/_header_property.py:231]
++       → None
++     structure_property.__set__()  [src/werkzeug/_header_property.py:231]
++       → None
++     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
++       → None
++     Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++       → None
++     Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++       → None
++     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++       → 200
+~     → <Response streamed [200 OK]>
++   Response.__enter__(self=<Response>)  [src/werkzeug/wrappers/response.py:407]
++     → <Response streamed [200 OK]>
++   Headers.__getitem__(self=<Headers>, key='Content-Disposition')  [src/werkzeug/datastructures/headers.py:86]
++     Headers._get_key(self=<Headers>, key='Content-Disposition')  [src/werkzeug/datastructures/headers.py:95]
++       → 'inline; filename=test.txt'
++     → 'inline; filename=test.txt'
++   Response.mimetype(self=<Response>)  [src/werkzeug/sansio/response.py:267]
++     Headers.get(self=<Headers>, key='Content-Type', default=None, type=None)  [src/werkzeug/datastructures/headers.py:125]
++       → 'text/plain; charset=utf-8'
++     → 'text/plain'
++   header_property.__get__(self=<header_property>, obj=<Response streamed [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++     Headers.__getitem__(self=<Headers>, key='Content-Length')  [src/werkzeug/datastructures/headers.py:86]
++       → '6'
++     → 6
++   header_property.__get__()  [src/werkzeug/_header_property.py:109]
++     → datetime.datetime(2026, 12, 11, 18, 22, 19, tzinfo=datetime.timezone.utc)
++   Response.__exit__(self=<Response>, exc_type=None, exc_val=None, exc_tb=None)  [src/werkzeug/wrappers/response.py:410]
++     Response.close(self=<Response>)  [src/werkzeug/wrappers/response.py:395]
++       → None
++     → None
+~   → None
+  (1 more cases of this test are recorded and not shown here: 1 before fail, after pass)
+
+## test: tests/test_send_file.py::test_object   (before: fail, after: pass)
+~ test: tests/test_send_file.py::test_object()  [tests/test_send_file.py:52]
+~   before raised TypeError("Unable to detect the MIME t...instead of a file, or set 'mimetype'.")
+~   send_file(path_or_file=<_io.BytesIO object>, environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, mimetype=None, as_attachment=False, download_name=None, conditional=True, etag=True, last_modified=None, max_age=None, use_x_sendfile=False, response_class=None, _root_path=None)  [src/werkzeug/utils.py:304] *
+~     before → None
+      … 1 unchanged call (__init__)
++     wrap_file(environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, file=<_io.BytesIO object>, buffer_size=8192)  [src/werkzeug/wsgi.py:282]
++       → <_io.BytesIO object>
++     Response.__init__(self=<Response>, response=<_io.BytesIO object>, status=None, headers=Headers([]), mimetype='application/octet-stream', content_type=None, direct_passthrough=True)  [src/werkzeug/wrappers/response.py:144]
++       → None
++     Response.call_on_close(self=<Response>, func=<built-in method close of _io.BytesIO object>)  [src/werkzeug/wrappers/response.py:179]
++       → <built-in method close of _io.BytesIO object>
++     header_property.__set__(self=<header_property>, obj=<Response streamed [200 OK]>, value=4)  [src/werkzeug/_header_property.py:132]
++       → None
++     ResponseCacheControl.__init__(self=<ResponseCacheControl>, values=None)  [src/werkzeug/datastructures/cache_control.py:297]
++       → None
++     ResponseCacheControl._set_directive(self=<ResponseCacheControl>, key='no-cache', value=True, convert=<class 'str'>)  [src/werkzeug/datastructures/cache_control.py:334]
++       → None
++     structure_property.__set__(self=<structure_property>, obj=<Response streamed [200 OK]>, value=<ResponseCacheControl no-cache=None>)  [src/werkzeug/_header_property.py:231]
++       → None
++     structure_property.__set__()  [src/werkzeug/_header_property.py:231]
++       → None
++     Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
++       → None
++     Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++       → None
++     Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++       → None
++     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++       → 200
+~     → <Response streamed [200 OK]>
++   Response.__enter__(self=<Response>)  [src/werkzeug/wrappers/response.py:407]
++     → <Response streamed [200 OK]>
++   Headers.__contains__(self=<Headers>, key='Content-Disposition')  [src/werkzeug/datastructures/headers.py:334]
++     Headers._get_key(self=<Headers>, key='Content-Disposition')  [src/werkzeug/datastructures/headers.py:95]
++       → None
++     → False
++   Response.mimetype(self=<Response>)  [src/werkzeug/sansio/response.py:267]
++     Headers.get(self=<Headers>, key='Content-Type', default=None, type=None)  [src/werkzeug/datastructures/headers.py:125]
++       → 'application/octet-stream'
++     → 'application/octet-stream'
++   header_property.__get__(self=<header_property>, obj=<Response streamed [200 OK]>, cls=<type>)  [src/werkzeug/_header_property.py:109]
++     Headers.__getitem__(self=<Headers>, key='Content-Length')  [src/werkzeug/datastructures/headers.py:86]
++       → '4'
++     → 4
++   header_property.__get__()  [src/werkzeug/_header_property.py:109]
++     → None
++   Response.__exit__(self=<Response>, exc_type=None, exc_val=None, exc_tb=None)  [src/werkzeug/wrappers/response.py:410]
++     Response.close(self=<Response>)  [src/werkzeug/wrappers/response.py:395]
++       → None
++     → None
+~   → None
+  (1 more cases of this test are recorded and not shown here: 1 before fail, after pass)
+
+## test: tests/test_send_file.py::test_etag   (before: fail, after: pass)
+~ test: tests/test_send_file.py::test_etag()  [tests/test_send_file.py:148]
+~   before raised AssertionError('assert 2 == 1\n +  whe...97013337.9751413-6-259007544"\'.count')
+~   send_file(path_or_file=PosixPath('/Users/omojumiller/dev/comp...erkzeug-6b4134a972/tests/res/test.txt'), environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, mimetype=None, as_attachment=False, download_name=None, conditional=True, etag=True, last_modified=None, max_age=None, use_x_sendfile=False, response_class=None, _root_path=None)  [src/werkzeug/utils.py:304] *
+~     before: (path_or_file=PosixPath('/Users/omojumiller/dev/comp...erkzeug-671537e0e5/tests/res/test.txt'), environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, mimetype=None, as_attachment=False, download_name=None, conditional=True, etag=True, last_modified=None, max_age=None, use_x_sendfile=False, response_class=None, _root_path=None)
+~     before → <Response streamed [200 OK]>
+-     Headers.__init__(self=<Headers>, defaults=None)  [src/werkzeug/datastructures/headers.py:65]
+-       → None
+-     Headers.set(self=<Headers>, key='Content-Disposition', value='inline')  [src/werkzeug/datastructures/headers.py:389]
+-       _options_header_vkw(value='inline', kw={'filename': 'test.txt'})  [src/werkzeug/datastructures/headers.py:610]
+-         → 'inline; filename=test.txt'
+-       _str_header_value(value='inline; filename=test.txt')  [src/werkzeug/datastructures/headers.py:617]
+-         → 'inline; filename=test.txt'
+-       → None
+-     wrap_file(environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, file=<_io.BufferedReader name='/Users/omoju...erkzeug-671537e0e5/tests/res/test.txt'>, buffer_size=8192)  [src/werkzeug/wsgi.py:282]
+-       → <_io.BufferedReader name='/Users/omoju...erkzeug-671537e0e5/tests/res/test.txt'>
+-     Response.__init__(self=<Response>, response=<_io.BufferedReader name='/Users/omoju...erkzeug-671537e0e5/tests/res/test.txt'>, status=None, headers=Headers([('Content-Disposition', 'inline; filename=test.txt')]), mimetype='text/plain', content_type=None, direct_passthrough=True)  [src/werkzeug/wrappers/response.py:149]
+-       Response.__init__(self=<Response>, status=None, headers=Headers([('Content-Disposition', 'inline; filename=test.txt')]), mimetype='text/plain', content_type=None)  [src/werkzeug/sansio/response.py:81]
+-         → None
+-       → None
+-     header_property.__set__(self=<header_property>, obj=<Response streamed [200 OK]>, value=6)  [src/werkzeug/_header_property.py:132]
+-       Headers.__setitem__(self=<Headers>, key='Content-Length', value='6')  [src/werkzeug/datastructures/headers.py:496]
+-         → None
+-       → None
+-     header_property.__set__()  [src/werkzeug/_header_property.py:132]
+-       → None
+-     structure_property.__get__(self=<structure_property>, obj=<Response streamed [200 OK]>, owner=<class 'werkzeug.wrappers.response.Response'>)  [src/werkzeug/_header_property.py:219]
+-       Headers.get(self=<Headers>, key='Cache-Control', default=None, type=None)  [src/werkzeug/datastructures/headers.py:125]
+-         → None
+-       _CacheControl.from_header(cls=<ABCMeta>, value=None)  [src/werkzeug/datastructures/cache_control.py:134]
+-         → <ResponseCacheControl >
+-       make_structure_on_update(response=<Response streamed [200 OK]>, key='Cache-Control', cls=<ABCMeta>)  [src/werkzeug/_header_property.py:275]
+-         → <function make_structure_on_update.<locals>.on_update>
+-       → <ResponseCacheControl >
+-     ResponseCacheControl._set_directive(self=<ResponseCacheControl>, key='no-cache', value=True, convert=<class 'str'>)  [src/werkzeug/datastructures/cache_control.py:334]
+-       ResponseCacheControl._trigger_on_update(self=<ResponseCacheControl>)  [src/werkzeug/datastructures/cache_control.py:322]
+-         → None
+-       → None
+-     structure_property.__set__(self=<structure_property>, obj=<Response streamed [200 OK]>, value='1797013337.9751413-6-259007544')  [src/werkzeug/_header_property.py:231]
+-       Response._set_etag(self=<Response>, value='1797013337.9751413-6-259007544')  [src/werkzeug/sansio/response.py:593]
+-         → None
+-       → None
+-     Response.make_conditional(self=<Response>, request_or_environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, accept_ranges=True, complete_length=6)  [src/werkzeug/wrappers/response.py:725] *
+-       _get_environ(obj={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...})  [src/werkzeug/_internal.py:37]
+-         → {'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}
+-       Headers.__contains__(self=<Headers>, key='Date')  [src/werkzeug/datastructures/headers.py:334]
+-         → False
+-       http_date(timestamp=None)  [src/werkzeug/http.py:1062]
+-         → 'Fri, 11 Dec 2026 18:25:28 GMT'
+-       Headers.__setitem__(self=<Headers>, key='Date', value='Fri, 11 Dec 2026 18:25:28 GMT')  [src/werkzeug/datastructures/headers.py:496]
+-         → None
+-       Response._process_range_request(self=<Response>, environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, complete_length=6, accept_ranges=True)  [src/werkzeug/wrappers/response.py:672] *
+-         → False
+-       Headers.get(self=<Headers>, key='ETag', default=None, type=None)  [src/werkzeug/datastructures/headers.py:125]
+-         → '"1797013337.9751413-6-259007544"'
+-       Headers.get()  [src/werkzeug/datastructures/headers.py:125]
+-         → 'Fri, 11 Dec 2026 18:22:17 GMT'
+-       is_resource_modified(environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, etag='"1797013337.9751413-6-259007544"', data=None, last_modified='Fri, 11 Dec 2026 18:22:17 GMT', ignore_if_range=True)  [src/werkzeug/http.py:1151] *
+-         → True
+-       Headers.__contains__(self=<Headers>, key='Content-Length')  [src/werkzeug/datastructures/headers.py:334]
+-         → True
+-       → <Response streamed [200 OK]>
+-     Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
+-       → 200
+~     → <Response streamed [200 OK]>
+    … 1 unchanged call (__enter__)
+~   Headers.__getitem__(self=<Headers>, key='ETag')  [src/werkzeug/datastructures/headers.py:86]
+~     before → '"1797013337.9751413-6-259007544"'
+-     Headers._get_key(self=<Headers>, key='ETag')  [src/werkzeug/datastructures/headers.py:95]
+-       → '"1797013337.9751413-6-259007544"'
+~     → '"1797013339.582408-6"'
+~   Response.__exit__(self=<Response>, exc_type=None, exc_val=None, exc_tb=None)  [src/werkzeug/wrappers/response.py:410]
+~     before: (self=<Response>, exc_type=<class 'AssertionError'>, exc_val=AssertionError('assert 2 == 1\n +  whe...97013337.9751413-6-259007544"\'.count'), exc_tb=<traceback object>)
+~     before → None
+-     Response.close(self=<Response>)  [src/werkzeug/wrappers/response.py:400]
+-       → None
+~     → None
++   send_file(path_or_file=PosixPath('/Users/omojumiller/dev/comp...erkzeug-6b4134a972/tests/res/test.txt'), environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, mimetype=None, as_attachment=False, download_name=None, conditional=True, etag=False, last_modified=None, max_age=None, use_x_sendfile=False, response_class=None, _root_path=None)  [src/werkzeug/utils.py:304] *
++     → <Response streamed [200 OK]>
++   Response.__enter__(self=<Response>)  [src/werkzeug/wrappers/response.py:407]
++     → <Response streamed [200 OK]>
++   Headers.__contains__(self=<Headers>, key='ETag')  [src/werkzeug/datastructures/headers.py:334]
++     → False
++   Response.__exit__(self=<Response>, exc_type=None, exc_val=None, exc_tb=None)  [src/werkzeug/wrappers/response.py:410]
++     → None
++   send_file(path_or_file=PosixPath('/Users/omojumiller/dev/comp...erkzeug-6b4134a972/tests/res/test.txt'), environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, mimetype=None, as_attachment=False, download_name=None, conditional=True, etag='unique', last_modified=None, max_age=None, use_x_sendfile=False, response_class=None, _root_path=None)  [src/werkzeug/utils.py:304] *
++     → <Response streamed [200 OK]>
++   Response.__enter__(self=<Response>)  [src/werkzeug/wrappers/response.py:407]
++     → <Response streamed [200 OK]>
++   Headers.__getitem__(self=<Headers>, key='ETag')  [src/werkzeug/datastructures/headers.py:86]
++     → '"unique"'
++   Response.__exit__(self=<Response>, exc_type=None, exc_val=None, exc_tb=None)  [src/werkzeug/wrappers/response.py:410]
++     → None
+~   → None
+  (1 more cases of this test are recorded and not shown here: 1 before fail, after pass)
+
+## test: tests/test_send_file.py::test_from_directory[/Users/omojumiller/dev/comprehension/demo-repos/.worktrees/werkzeug-6b4134a972/tests/res-test.txt]   (before: absent, after: pass)
++ test: tests/test_send_file.py::test_from_directory[/Users/omojumiller/dev/comprehension/demo-repos/.worktrees/werkzeug-6b4134a972/tests/res-test.txt]()  [tests/test_send_file.py:168]
++   send_from_directory(directory='/Users/omojumiller/dev/comprehension/...orktrees/werkzeug-6b4134a972/tests/res', path='test.txt', environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...})  [src/werkzeug/utils.py:554]
++     safe_join(directory='/Users/omojumiller/dev/comprehension/...orktrees/werkzeug-6b4134a972/tests/res')  [src/werkzeug/security.py:143]
++       → '/Users/omojumiller/dev/comprehension/...werkzeug-6b4134a972/tests/res/test.txt'
++     send_file(path_or_file='/Users/omojumiller/dev/comprehension/...werkzeug-6b4134a972/tests/res/test.txt', environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, mimetype=None, as_attachment=False, download_name=None, conditional=True, etag=True, last_modified=None, max_age=None, use_x_sendfile=False, response_class=None, _root_path=None)  [src/werkzeug/utils.py:304] *
++       Headers.__init__(self=<Headers>, defaults=None)  [src/werkzeug/datastructures/headers.py:65]
++         → None
++       Headers.set(self=<Headers>, key='Content-Disposition', value='inline')  [src/werkzeug/datastructures/headers.py:389]
++         → None
++       wrap_file(environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, file=<_io.BufferedReader name='/Users/omoju...erkzeug-6b4134a972/tests/res/test.txt'>, buffer_size=8192)  [src/werkzeug/wsgi.py:282]
++         → <_io.BufferedReader name='/Users/omoju...erkzeug-6b4134a972/tests/res/test.txt'>
++       Response.__init__(self=<Response>, response=<_io.BufferedReader name='/Users/omoju...erkzeug-6b4134a972/tests/res/test.txt'>, status=None, headers=Headers([('Content-Disposition', 'inline; filename=test.txt')]), mimetype='text/plain', content_type=None, direct_passthrough=True)  [src/werkzeug/wrappers/response.py:144]
++         → None
++       Response.call_on_close(self=<Response>, func=<built-in method close of _io.BufferedReader object>)  [src/werkzeug/wrappers/response.py:179]
++         → <built-in method close of _io.BufferedReader object>
++       header_property.__set__(self=<header_property>, obj=<Response streamed [200 OK]>, value=6)  [src/werkzeug/_header_property.py:132]
++         → None
++       header_property.__set__()  [src/werkzeug/_header_property.py:132]
++         → None
++       ResponseCacheControl.__init__(self=<ResponseCacheControl>, values=None)  [src/werkzeug/datastructures/cache_control.py:297]
++         → None
++       ResponseCacheControl._set_directive(self=<ResponseCacheControl>, key='no-cache', value=True, convert=<class 'str'>)  [src/werkzeug/datastructures/cache_control.py:334]
++         → None
++       structure_property.__set__(self=<structure_property>, obj=<Response streamed [200 OK]>, value=<ResponseCacheControl no-cache=None>)  [src/werkzeug/_header_property.py:231]
++         → None
++       structure_property.__set__()  [src/werkzeug/_header_property.py:231]
++         → None
++       Request.__init__(self=<Request>, environ={'HTTP_HOST': 'localhost', 'PATH_INFO': '/', 'QUERY_STRING': '', 'RAW_URI': '/', 'REQUEST_METHOD': 'GET', 'REQUEST_URI': '/', ...}, populate_request=None, shallow=False)  [src/werkzeug/wrappers/request.py:133]
++         → None
++       Response.apply_conditions(self=<Response>, request=<Request 'http://localhost/' [GET]>, exists=True)  [src/werkzeug/wrappers/response.py:650] *
++         → None
++       Response.apply_range(self=<Response>, request=<Request 'http://localhost/' [GET]>)  [src/werkzeug/wrappers/response.py:715] *
++         → None
++       Response.status_code(self=<Response>)  [src/werkzeug/sansio/response.py:112]
++         → 200
++       → <Response streamed [200 OK]>
++     → <Response streamed [200 OK]>
++   Response.__enter__(self=<Response>)  [src/werkzeug/wrappers/response.py:407]
++     → <Response streamed [200 OK]>
++   Response.get_data(self=<Response>, as_text=False)  [src/werkzeug/wrappers/response.py:268]
++     Response._ensure_sequence(self=<Response>, mutable=False)  [src/werkzeug/wrappers/response.py:316]
++       Response.is_sequence(self=<Response>)  [src/werkzeug/wrappers/response.py:385]
++         → False
++       Response.make_sequence(self=<Response>)  [src/werkzeug/wrappers/response.py:341]
++         → None
++       → None
++     Response.iter_encoded(self=<Response>)  [src/werkzeug/wrappers/response.py:358]
++       → <generator object _iter_encoded>
++     _iter_encoded(iterable=[b'FOUND\n'])  [src/werkzeug/wrappers/response.py:27]
++       → b'FOUND\n'
++     _iter_encoded()  [src/werkzeug/wrappers/response.py:27]
++       → None
++     → b'FOUND\n'
++   Response.__exit__(self=<Response>, exc_type=None, exc_val=None, exc_tb=None)  [src/werkzeug/wrappers/response.py:410]
++     Response.close(self=<Response>)  [src/werkzeug/wrappers/response.py:395]
++       → None
++     → None
++   → None
+  (1 more cases of this test are recorded and not shown here: 1 before absent, after pass)
+
+## test: tests/test_wrappers.py::test_url_request_descriptors_hosts   (before: fail, after: fail)
+  test: tests/test_wrappers.py::test_url_request_descriptors_hosts()  [tests/test_wrappers.py:139]
+    Request.from_values(cls=<type>)  [src/werkzeug/wrappers/request.py:168]
+      EnvironBuilder.__init__(self=<EnvironBuilder>, path='/bar?foo=baz', base_url='http://example.com/test', query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=None, data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+        → None
+      … 3 unchanged calls (__enter__, __exit__, get_request)
+      → <Request 'http://example.com/test/bar?foo=baz' [GET]>
+    … 5 unchanged calls (__del__, __get__, script_root)
+    Request.from_values(cls=<type>)  [src/werkzeug/wrappers/request.py:168]
+      EnvironBuilder.__init__(self=<EnvironBuilder>, path='/bar?foo=baz', base_url='https://example.com/test', query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=None, data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+        → None
+      … 3 unchanged calls (__enter__, __exit__, get_request)
+      → <Request 'https://example.com/test/bar?foo=baz' [GET]>
+    … 1 unchanged call (__del__)
+    Request.from_values(cls=<type>)  [src/werkzeug/wrappers/request.py:168]
+      EnvironBuilder.__init__(self=<EnvironBuilder>, path='/bar?foo=baz', base_url='http://example.com/test', query_string=None, method='GET', input_stream=None, content_type=None, content_length=None, errors_stream=None, multithread=False, multiprocess=False, run_once=False, headers=None, data=None, environ_base=None, environ_overrides=None, mimetype=None, json=None, auth=None)  [src/werkzeug/test.py:285] *
+        → None
+      … 3 unchanged calls (__enter__, __exit__, get_request)
+      → <Request 'http://example.com/test/bar?foo=baz' [GET]>
+    … 2 unchanged calls (__del__, __get__)
+    raised DID NOT RAISE SecurityError
+
+## 493 other tests in these files pass before and after the change; their runs are recorded and not shown here

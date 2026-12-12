@@ -1,0 +1,190 @@
+{
+ "provider": "claude-cli",
+ "model": "claude-fable-5-2",
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 32845,
+  "cache_read_input_tokens": 1164,
+  "cache_creation_input_tokens": 265375
+ },
+ "cost": 5.560048800000001,
+ "text": "# Chapter 6 \u00b7 send_file accepts a bare file object and finds out what it can\n\n> **Before:** Handed an open `tests/res/test.txt` or a `BytesIO` with no mimetype and no download_name, base `send_file` creates its `Headers` and raises `TypeError`: \"Unable to detect the MIME type because a file name is not available...\". Nothing else runs.\n\n> **After:** For the open file, `send_file` takes the path from `file.name`. The response gets Content-Disposition `'inline; filename=test.txt'`, mimetype `text/plain`, Content-Length 6 and a Last-Modified taken from the file descriptor. For `BytesIO(b'test')` there is no name: no Content-Disposition, mimetype `application/octet-stream`, Content-Length 4 found by seeking to the end, Last-Modified `None`. In both, `file.close` is registered with `call_on_close`, a `ResponseCacheControl` with `no-cache` is built and assigned, an ETag is set, a `Request` is made from the environ, and `apply_conditions` then `apply_range` run, leaving status 200.\n\n## What walks in\n\nTwo file objects arrive with nothing beside them but a plain GET environ. [`test_file`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L44-L49) passes `tests/res/test.txt`, already opened in `rb` mode. [`test_object`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L52-L57) passes `io.BytesIO(b\"test\")`. Neither call gives a mimetype, a download name, or a modification time.\n\nChapter 5 asked what `send_file` puts on a response before it calls the two new methods. These two objects make it work that out from the least possible information.\n\n## The base turns both away\n\nOn the base, both tests end the same way. The trace shows `send_file` entered, one unchanged call (the `Headers()` it creates), and then `TypeError(\"Unable to detect the MIME t...instead of a file, or set 'mimetype'.\")`.\n\nThe base learned nothing from a file object. Its else-branch was [one assignment, `file = path_or_file`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L415-L416). With no path there was no name, and with no name and no mimetype it [raised](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L421-L427). The base even had [a test that expected this error](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_send_file.py#L54-L56), which this change deletes.\n\nSo for these two calls there is a real before and after in the run: an exception before, a response after.\n\n## The open file: a name, a size, a time\n\nThe head's else-branch [questions the object](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L421-L446). The trace cannot show these steps, because `seek`, `fileno` and `os.stat` are built-ins. The branch is read from the code, and the trace shows its results.\n\n- It refuses a text-mode file [with a `ValueError`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L424-L425).\n- If the object has a `name`, [that becomes `path`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L427-L428).\n- If it is seekable, [the size is the offset of the end, and the position goes back to 0](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L430-L432).\n- If size or modification time is still unknown, it [asks for a file descriptor and stats it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L434-L446). An `OSError` from `fileno()` is swallowed.\n\nFrom there the open file travels the road a path always travelled. The name's basename [becomes the download name](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L448-L449), and the mimetype is [guessed from it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L451-L458). The trace shows what came of it:\n\n- `Headers.set` is called for `'Content-Disposition'` with `'inline'`, and the header later reads back as `'inline; filename=test.txt'`.\n- `Response.__init__` receives `mimetype='text/plain'` and `direct_passthrough=True`. Content-Type reads back as `'text/plain; charset=utf-8'`.\n- `header_property.__set__` is called with `value=6`. Content-Length reads back as `'6'`, then `6`.\n- A second `header_property.__set__` follows. Last-Modified reads back as `datetime.datetime(2026, 12, 11, 18, 22, 19, tzinfo=datetime.timezone.utc)`.\n\n## The BytesIO: only a size\n\n`BytesIO(b\"test\")` has no `name`, so `path` stays `None`. By the code, the seek gives 4, and `fileno()` raises an error that the `except OSError` absorbs. With no download name, the mimetype [falls back to `application/octet-stream`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L452-L453), which is exactly where the base raised.\n\nThe trace agrees at each step:\n\n- `Response.__init__` receives `headers=Headers([])` and `mimetype='application/octet-stream'`.\n- `header_property.__set__` is called once, with `value=4`. There is no second call, because there is no Last-Modified to set.\n- The test's reads return `False` for `'Content-Disposition' in headers`, `'application/octet-stream'`, `4`, and `None` for Last-Modified.\n\nThe base also knew a `BytesIO`'s size, [from its buffer](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L465-L466), but it never moved the position. From the diff, a `BytesIO` left at offset 2 and sent with an explicit mimetype went out as `b\"st\"` under a Content-Length of 4. The head seeks to 0 first. The proof below checks the head half and expects `b\"test\"`.\n\n## The shared tail\n\nBoth objects then pass through the same closing sequence, and the trace shows it call for call.\n\n1. `wrap_file` returns the very object it was given. No server wrapper is in the environ, and the changelog says [the file is then returned as-is](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/CHANGES.rst#L118-L119).\n2. `Response.call_on_close` is handed the file's own `close` method. [This registration is new](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L489-L490), and its comment says a server's `wsgi.file_wrapper` need not have a `close`.\n3. A fresh `ResponseCacheControl` is created, `_set_directive` is called with `key='no-cache'`, and the object is assigned to the response. The base set `no_cache` directly on the response's own cache control. The head [builds one and assigns it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L502-L518).\n4. A second `structure_property.__set__` follows. By the code this is [the ETag](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L520-L534), joined from Last-Modified and size, whichever are known.\n5. `Request.__init__` wraps the environ. Then come `Response.apply_conditions(request=<Request 'http://localhost/' [GET]>, exists=True)` and `Response.apply_range` on the same request. Both return `None`, and `status_code` reads `200`.\n\nStep 5 is [the head's whole conditional block](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L536-L546). These requests carry no precondition and no Range, so the methods from chapters 1 to 5 have nothing to refuse and nothing to cut.\n\nThe ETag in step 4 deserves a closer look. The base gave a file object [no ETag at all, because it had no path](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L499-L503). The head always generates one. For the `BytesIO`, the only known part is the size, so by the code the header is `\"4\"`.\n\n> **For the reviewer:** Two ETag behaviours rest on the diff, and no shipped test covers them. First, every nameless in-memory file of the same length gets the same ETag, so one can answer another's If-None-Match with a 304. Second, the signature now accepts an `ETag` object, but only `str` is special-cased, so a passed `ETag` falls into `elif etag:` and is replaced by a generated one. The proof below pins both on the head. Ask the author whether a size-only ETag should be set at all, and whether the `ETag` branch is missing.\n\n## What the name now drags along\n\n`path = file.name` feeds more than the download name. [X-Sendfile is sent whenever `path` is set](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L492-L494), and a [callable `max_age` receives it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L507-L508).\n\nOn the base, `path` was set [only for a path argument](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L400-L410). A file object with `use_x_sendfile=True` was therefore read in Python. The base's own `test_object` [asserted that `X-Sendfile` was absent](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_send_file.py#L41-L51). This change removes that test.\n\n> **For the reviewer:** A named file object now produces an X-Sendfile header and an empty body, the opposite of what the deleted base test asserted. A file opened from a descriptor has an integer `name`, which goes to `os.path.basename` and raises `TypeError` unless `download_name` is passed. On the base the same call with only a mimetype returned a response. Both are read from the diff and pinned by the proof below. No shipped test covers either. Ask whether `file.name` should count as a path only when it is a `str` naming a real file.\n\n> **For the reviewer:** `send_file` now calls `seekable()`, `seek()` and `close` on whatever it is given, and catches only `OSError` from `fileno()`. By code reading, a duck-typed object with just `read()` now fails with `AttributeError`, and a caller who positioned a file on purpose has it rewound. The changelog presents the rewind as a bug fix. Confirm that the stricter file interface is intended.\n\n## A path string through the same tail\n\nThe span opens with a third run, `test_path` with a `str` path. It is listed as absent before only because its id contains the head checkout's directory. Its `Path` sibling, `test_path[path0]`, passes on both sides.\n\nOn the head it shows the path branch joining the same tail:\n\n- `Headers.set` is called for Content-Disposition, and `Response.__init__` receives `'inline; filename=index.html'` and `mimetype='text/html'`.\n- Content-Length is set with `value=124`.\n- `call_on_close`, the cache control, the ETag, `Request.__init__`, `apply_conditions` and `apply_range` follow, and the status is `200`.\n- `get_data` returns the whole file, from `b'<!doctype html>\\n'` to `</html>\\n`.\n\n## What walks out\n\nChapter 5's question has its answer. Before calling the two methods, `send_file` sets:\n\n- Content-Disposition, only when a name is known;\n- the mimetype, falling back to `application/octet-stream`;\n- Content-Length, from a stat or a seek to the end;\n- Last-Modified, when a path or a descriptor can supply one;\n- a `no-cache` Cache-Control and an ETag.\n\nThen it builds a `Request` from the environ and calls `apply_conditions` followed by `apply_range`. The open file leaves as a 200 with `'inline; filename=test.txt'`, `text/plain`, length 6 and a modification time. The `BytesIO` leaves as a 200 with `application/octet-stream`, length 4, and neither a name nor a time.\n\nThe ETag no longer needs a path. What does it look like now for the same file on disk, and what else changes on the way to it?\n\n```python proof\nfrom __future__ import annotations\n\nimport io\nimport os\nimport pathlib\n\nimport pytest\n\nfrom werkzeug.datastructures import ETag\nfrom werkzeug.test import create_environ\nfrom werkzeug.utils import send_file\n\nres_path = pathlib.Path(__file__).parent.parent / \"res\"\ntxt_path = res_path / \"test.txt\"\nenviron = create_environ()\n\n\ndef test_bytesio_alone_gets_octet_stream_and_its_size() -> None:\n    # Base: TypeError, no name to detect a MIME type from.\n    with send_file(io.BytesIO(b\"test\"), environ) as response:\n        assert response.status_code == 200\n        assert response.mimetype == \"application/octet-stream\"\n        assert \"Content-Disposition\" not in response.headers\n        assert response.content_length == 4\n        assert response.last_modified is None\n\n\ndef test_open_file_supplies_name_size_and_mtime() -> None:\n    # Base: the same TypeError; a file object's name was never consulted.\n    mtime = os.stat(txt_path).st_mtime\n\n    with txt_path.open(\"rb\") as f, send_file(f, environ) as response:\n        assert response.status_code == 200\n        assert response.headers[\"Content-Disposition\"] == \"inline; filename=test.txt\"\n        assert response.mimetype == \"text/plain\"\n        assert response.content_length == 6\n        assert response.last_modified is not None\n        assert abs(response.last_modified.timestamp() - mtime) <= 1\n\n\ndef test_position_is_reset_before_sending() -> None:\n    # Base: the position is left at 2, so the body is b\"st\" under a length of 4.\n    f = io.BytesIO(b\"test\")\n    f.seek(2)\n\n    with send_file(f, environ, mimetype=\"text/plain\") as response:\n        response.direct_passthrough = False\n        assert response.content_length == 4\n        assert response.get_data() == b\"test\"\n\n\ndef test_named_file_object_now_sets_x_sendfile() -> None:\n    # Base: path is None for file objects, so no X-Sendfile header is set.\n    with txt_path.open(\"rb\") as f:\n        with send_file(\n            f, environ, mimetype=\"text/plain\", use_x_sendfile=True\n        ) as response:\n            assert response.headers.get(\"X-Sendfile\") == f.name\n            assert not response.response\n\n\ndef test_equal_length_buffers_share_an_etag() -> None:\n    # Base: TypeError on the first call; file objects never got an ETag.\n    with send_file(io.BytesIO(b\"abcd\"), environ) as first:\n        tag = first.headers[\"ETag\"]\n\n    assert tag == '\"4\"'\n    revalidate = create_environ(headers={\"If-None-Match\": tag})\n\n    with send_file(io.BytesIO(b\"wxyz\"), revalidate) as second:\n        assert second.status_code == 304\n\n\ndef test_passed_etag_object_is_replaced_by_a_generated_one() -> None:\n    # Only str is special-cased; an ETag object falls into the generate branch.\n    with send_file(io.BytesIO(b\"test\"), environ, etag=ETag(\"custom\")) as response:\n        assert response.headers[\"ETag\"] == '\"4\"'\n\n\ndef test_descriptor_backed_file_needs_a_download_name() -> None:\n    # Base: with a mimetype given, this call returns a 200 response.\n    fd = os.open(txt_path, os.O_RDONLY)\n\n    with os.fdopen(fd, \"rb\") as f:\n        assert f.name == fd\n\n        with pytest.raises(TypeError):\n            send_file(f, environ, mimetype=\"text/plain\")\n\n        with send_file(\n            f, environ, mimetype=\"text/plain\", download_name=\"test.txt\"\n        ) as response:\n            assert response.status_code == 200\n            assert response.content_length == 6\n```",
+ "raw": {
+  "duration_api_ms": 298074,
+  "stop_reason": "end_turn",
+  "session_id": "30946830-e3a8-4951-b45f-2cb2141c8e43",
+  "total_cost_usd": 5.560048800000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 265375,
+   "cache_read_input_tokens": 1164,
+   "output_tokens": 32845,
+   "output_tokens_details": {
+    "thinking_tokens": 26646
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 265375,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 32845,
+     "cache_read_input_tokens": 1164,
+     "cache_creation_input_tokens": 265375,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 265375
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-fable-5-2": {
+    "inputTokens": 2,
+    "outputTokens": 32845,
+    "cacheReadInputTokens": 1164,
+    "cacheCreationInputTokens": 265375,
+    "webSearchRequests": 0,
+    "costUSD": 5.560048800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 26646,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 265375,
+    "canonicalModel": "claude-fable-5-2",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# Chapter 6 \u00b7 send_file accepts a bare file object and finds out what it can\n\n> **Before:** Handed an open `tests/res/test.txt` or a `BytesIO` with no mimetype and no download_name, base `send_file` creates its `Headers` and raises `TypeError`: \"Unable to detect the MIME type because a file name is not available...\". Nothing else runs.\n\n> **After:** For the open file, `send_file` takes the path from `file.name`. The response gets Content-Disposition `'inline; filename=test.txt'`, mimetype `text/plain`, Content-Length 6 and a Last-Modified taken from the file descriptor. For `BytesIO(b'test')` there is no name: no Content-Disposition, mimetype `application/octet-stream`, Content-Length 4 found by seeking to the end, Last-Modified `None`. In both, `file.close` is registered with `call_on_close`, a `ResponseCacheControl` with `no-cache` is built and assigned, an ETag is set, a `Request` is made from the environ, and `apply_conditions` then `apply_range` run, leaving status 200.\n\n## What walks in\n\nTwo file objects arrive with nothing beside them but a plain GET environ. [`test_file`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L44-L49) passes `tests/res/test.txt`, already opened in `rb` mode. [`test_object`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_send_file.py#L52-L57) passes `io.BytesIO(b\"test\")`. Neither call gives a mimetype, a download name, or a modification time.\n\nChapter 5 asked what `send_file` puts on a response before it calls the two new methods. These two objects make it work that out from the least possible information.\n\n## The base turns both away\n\nOn the base, both tests end the same way. The trace shows `send_file` entered, one unchanged call (the `Headers()` it creates), and then `TypeError(\"Unable to detect the MIME t...instead of a file, or set 'mimetype'.\")`.\n\nThe base learned nothing from a file object. Its else-branch was [one assignment, `file = path_or_file`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L415-L416). With no path there was no name, and with no name and no mimetype it [raised](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L421-L427). The base even had [a test that expected this error](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_send_file.py#L54-L56), which this change deletes.\n\nSo for these two calls there is a real before and after in the run: an exception before, a response after.\n\n## The open file: a name, a size, a time\n\nThe head's else-branch [questions the object](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L421-L446). The trace cannot show these steps, because `seek`, `fileno` and `os.stat` are built-ins. The branch is read from the code, and the trace shows its results.\n\n- It refuses a text-mode file [with a `ValueError`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L424-L425).\n- If the object has a `name`, [that becomes `path`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L427-L428).\n- If it is seekable, [the size is the offset of the end, and the position goes back to 0](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L430-L432).\n- If size or modification time is still unknown, it [asks for a file descriptor and stats it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L434-L446). An `OSError` from `fileno()` is swallowed.\n\nFrom there the open file travels the road a path always travelled. The name's basename [becomes the download name](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L448-L449), and the mimetype is [guessed from it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L451-L458). The trace shows what came of it:\n\n- `Headers.set` is called for `'Content-Disposition'` with `'inline'`, and the header later reads back as `'inline; filename=test.txt'`.\n- `Response.__init__` receives `mimetype='text/plain'` and `direct_passthrough=True`. Content-Type reads back as `'text/plain; charset=utf-8'`.\n- `header_property.__set__` is called with `value=6`. Content-Length reads back as `'6'`, then `6`.\n- A second `header_property.__set__` follows. Last-Modified reads back as `datetime.datetime(2026, 12, 11, 18, 22, 19, tzinfo=datetime.timezone.utc)`.\n\n## The BytesIO: only a size\n\n`BytesIO(b\"test\")` has no `name`, so `path` stays `None`. By the code, the seek gives 4, and `fileno()` raises an error that the `except OSError` absorbs. With no download name, the mimetype [falls back to `application/octet-stream`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L452-L453), which is exactly where the base raised.\n\nThe trace agrees at each step:\n\n- `Response.__init__` receives `headers=Headers([])` and `mimetype='application/octet-stream'`.\n- `header_property.__set__` is called once, with `value=4`. There is no second call, because there is no Last-Modified to set.\n- The test's reads return `False` for `'Content-Disposition' in headers`, `'application/octet-stream'`, `4`, and `None` for Last-Modified.\n\nThe base also knew a `BytesIO`'s size, [from its buffer](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L465-L466), but it never moved the position. From the diff, a `BytesIO` left at offset 2 and sent with an explicit mimetype went out as `b\"st\"` under a Content-Length of 4. The head seeks to 0 first. The proof below checks the head half and expects `b\"test\"`.\n\n## The shared tail\n\nBoth objects then pass through the same closing sequence, and the trace shows it call for call.\n\n1. `wrap_file` returns the very object it was given. No server wrapper is in the environ, and the changelog says [the file is then returned as-is](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/CHANGES.rst#L118-L119).\n2. `Response.call_on_close` is handed the file's own `close` method. [This registration is new](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L489-L490), and its comment says a server's `wsgi.file_wrapper` need not have a `close`.\n3. A fresh `ResponseCacheControl` is created, `_set_directive` is called with `key='no-cache'`, and the object is assigned to the response. The base set `no_cache` directly on the response's own cache control. The head [builds one and assigns it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L502-L518).\n4. A second `structure_property.__set__` follows. By the code this is [the ETag](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L520-L534), joined from Last-Modified and size, whichever are known.\n5. `Request.__init__` wraps the environ. Then come `Response.apply_conditions(request=<Request 'http://localhost/' [GET]>, exists=True)` and `Response.apply_range` on the same request. Both return `None`, and `status_code` reads `200`.\n\nStep 5 is [the head's whole conditional block](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L536-L546). These requests carry no precondition and no Range, so the methods from chapters 1 to 5 have nothing to refuse and nothing to cut.\n\nThe ETag in step 4 deserves a closer look. The base gave a file object [no ETag at all, because it had no path](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L499-L503). The head always generates one. For the `BytesIO`, the only known part is the size, so by the code the header is `\"4\"`.\n\n> **For the reviewer:** Two ETag behaviours rest on the diff, and no shipped test covers them. First, every nameless in-memory file of the same length gets the same ETag, so one can answer another's If-None-Match with a 304. Second, the signature now accepts an `ETag` object, but only `str` is special-cased, so a passed `ETag` falls into `elif etag:` and is replaced by a generated one. The proof below pins both on the head. Ask the author whether a size-only ETag should be set at all, and whether the `ETag` branch is missing.\n\n## What the name now drags along\n\n`path = file.name` feeds more than the download name. [X-Sendfile is sent whenever `path` is set](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L492-L494), and a [callable `max_age` receives it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/utils.py#L507-L508).\n\nOn the base, `path` was set [only for a path argument](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/utils.py#L400-L410). A file object with `use_x_sendfile=True` was therefore read in Python. The base's own `test_object` [asserted that `X-Sendfile` was absent](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_send_file.py#L41-L51). This change removes that test.\n\n> **For the reviewer:** A named file object now produces an X-Sendfile header and an empty body, the opposite of what the deleted base test asserted. A file opened from a descriptor has an integer `name`, which goes to `os.path.basename` and raises `TypeError` unless `download_name` is passed. On the base the same call with only a mimetype returned a response. Both are read from the diff and pinned by the proof below. No shipped test covers either. Ask whether `file.name` should count as a path only when it is a `str` naming a real file.\n\n> **For the reviewer:** `send_file` now calls `seekable()`, `seek()` and `close` on whatever it is given, and catches only `OSError` from `fileno()`. By code reading, a duck-typed object with just `read()` now fails with `AttributeError`, and a caller who positioned a file on purpose has it rewound. The changelog presents the rewind as a bug fix. Confirm that the stricter file interface is intended.\n\n## A path string through the same tail\n\nThe span opens with a third run, `test_path` with a `str` path. It is listed as absent before only because its id contains the head checkout's directory. Its `Path` sibling, `test_path[path0]`, passes on both sides.\n\nOn the head it shows the path branch joining the same tail:\n\n- `Headers.set` is called for Content-Disposition, and `Response.__init__` receives `'inline; filename=index.html'` and `mimetype='text/html'`.\n- Content-Length is set with `value=124`.\n- `call_on_close`, the cache control, the ETag, `Request.__init__`, `apply_conditions` and `apply_range` follow, and the status is `200`.\n- `get_data` returns the whole file, from `b'<!doctype html>\\n'` to `</html>\\n`.\n\n## What walks out\n\nChapter 5's question has its answer. Before calling the two methods, `send_file` sets:\n\n- Content-Disposition, only when a name is known;\n- the mimetype, falling back to `application/octet-stream`;\n- Content-Length, from a stat or a seek to the end;\n- Last-Modified, when a path or a descriptor can supply one;\n- a `no-cache` Cache-Control and an ETag.\n\nThen it builds a `Request` from the environ and calls `apply_conditions` followed by `apply_range`. The open file leaves as a 200 with `'inline; filename=test.txt'`, `text/plain`, length 6 and a modification time. The `BytesIO` leaves as a 200 with `application/octet-stream`, length 4, and neither a name nor a time.\n\nThe ETag no longer needs a path. What does it look like now for the same file on disk, and what else changes on the way to it?\n\n```python proof\nfrom __future__ import annotations\n\nimport io\nimport os\nimport pathlib\n\nimport pytest\n\nfrom werkzeug.datastructures import ETag\nfrom werkzeug.test import create_environ\nfrom werkzeug.utils import send_file\n\nres_path = pathlib.Path(__file__).parent.parent / \"res\"\ntxt_path = res_path / \"test.txt\"\nenviron = create_environ()\n\n\ndef test_bytesio_alone_gets_octet_stream_and_its_size() -> None:\n    # Base: TypeError, no name to detect a MIME type from.\n    with send_file(io.BytesIO(b\"test\"), environ) as response:\n        assert response.status_code == 200\n        assert response.mimetype == \"application/octet-stream\"\n        assert \"Content-Disposition\" not in response.headers\n        assert response.content_length == 4\n        assert response.last_modified is None\n\n\ndef test_open_file_supplies_name_size_and_mtime() -> None:\n    # Base: the same TypeError; a file object's name was never consulted.\n    mtime = os.stat(txt_path).st_mtime\n\n    with txt_path.open(\"rb\") as f, send_file(f, environ) as response:\n        assert response.status_code == 200\n        assert response.headers[\"Content-Disposition\"] == \"inline; filename=test.txt\"\n        assert response.mimetype == \"text/plain\"\n        assert response.content_length == 6\n        assert response.last_modified is not None\n        assert abs(response.last_modified.timestamp() - mtime) <= 1\n\n\ndef test_position_is_reset_before_sending() -> None:\n    # Base: the position is left at 2, so the body is b\"st\" under a length of 4.\n    f = io.BytesIO(b\"test\")\n    f.seek(2)\n\n    with send_file(f, environ, mimetype=\"text/plain\") as response:\n        response.direct_passthrough = False\n        assert response.content_length == 4\n        assert response.get_data() == b\"test\"\n\n\ndef test_named_file_object_now_sets_x_sendfile() -> None:\n    # Base: path is None for file objects, so no X-Sendfile header is set.\n    with txt_path.open(\"rb\") as f:\n        with send_file(\n            f, environ, mimetype=\"text/plain\", use_x_sendfile=True\n        ) as response:\n            assert response.headers.get(\"X-Sendfile\") == f.name\n            assert not response.response\n\n\ndef test_equal_length_buffers_share_an_etag() -> None:\n    # Base: TypeError on the first call; file objects never got an ETag.\n    with send_file(io.BytesIO(b\"abcd\"), environ) as first:\n        tag = first.headers[\"ETag\"]\n\n    assert tag == '\"4\"'\n    revalidate = create_environ(headers={\"If-None-Match\": tag})\n\n    with send_file(io.BytesIO(b\"wxyz\"), revalidate) as second:\n        assert second.status_code == 304\n\n\ndef test_passed_etag_object_is_replaced_by_a_generated_one() -> None:\n    # Only str is special-cased; an ETag object falls into the generate branch.\n    with send_file(io.BytesIO(b\"test\"), environ, etag=ETag(\"custom\")) as response:\n        assert response.headers[\"ETag\"] == '\"4\"'\n\n\ndef test_descriptor_backed_file_needs_a_download_name() -> None:\n    # Base: with a mimetype given, this call returns a 200 response.\n    fd = os.open(txt_path, os.O_RDONLY)\n\n    with os.fdopen(fd, \"rb\") as f:\n        assert f.name == fd\n\n        with pytest.raises(TypeError):\n            send_file(f, environ, mimetype=\"text/plain\")\n\n        with send_file(\n            f, environ, mimetype=\"text/plain\", download_name=\"test.txt\"\n        ) as response:\n            assert response.status_code == 200\n            assert response.content_length == 6\n```",
+  "ttft_ms": 241723,
+  "type": "result",
+  "duration_ms": 298155,
+  "uuid": "87e66608-b70e-4c2f-81f9-4e5cd85772fb",
+  "ttft_stream_ms": 2502,
+  "time_to_request_ms": 79,
+  "time_to_request_phases_ms": {
+   "other": 1,
+   "system_prompt": 0,
+   "resume_other": 0,
+   "process_user_input": 3,
+   "input_attachments": 12,
+   "input_hooks": 0,
+   "conversation_append": 0,
+   "tool_pool_refresh": 0,
+   "init_message": 2,
+   "init_frame_send": 0,
+   "engine_pickup": 0,
+   "loop_entry": 18,
+   "message_prep": 0,
+   "model_config_wait": 0,
+   "autocompact": 0,
+   "request_announcements": 6,
+   "query_setup": 0,
+   "model_gates": 34,
+   "tool_schema_build": 1,
+   "message_normalization": 1,
+   "client_creation": 1,
+   "request_build": 0
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 1,
+  "time_to_request_cpu_ms": 63,
+  "time_to_request_major_faults": 1,
+  "input_attachments_detail": {
+   "slowest_producer": "at_mentioned_files",
+   "slowest_producer_ms": 10,
+   "cpu_ms": 19,
+   "major_faults": 1,
+   "setup_ms": 0,
+   "prompt_producers_ms": 10,
+   "ambient_start_ms": 0,
+   "ambient_wait_ms": 0,
+   "render_ms": 0,
+   "producers": 46,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 1,
+   "placement_ms": 0,
+   "render_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 0,
+   "new_schemas": 0
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 1,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 0,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 0,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 2502,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-09T04:04:49.764Z"
+ }
+}
