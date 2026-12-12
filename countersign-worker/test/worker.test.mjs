@@ -42,3 +42,11 @@ test("only the page's own site may ask, and only at /ask/<story>", async () => {
   assert.equal(other.headers.get("Access-Control-Allow-Origin"), null);
   assert.equal((await call("GET", "/ask/werkzeug-pr3308")).headers.get("Access-Control-Allow-Origin"), env.ALLOWED_ORIGIN);
 });
+
+test("a browser's permission request before a question is answered, with the page's site allowed", async () => {
+  const res = await call("OPTIONS", "/ask/werkzeug-pr3308");
+  assert.equal(res.status, 204);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), env.ALLOWED_ORIGIN);
+  assert.match(res.headers.get("Access-Control-Allow-Methods"), /POST/);
+  assert.equal((await call("OPTIONS", "/ask/werkzeug-pr3308", undefined, "https://elsewhere.example.com")).headers.get("Access-Control-Allow-Origin"), null);
+});
