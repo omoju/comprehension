@@ -1,0 +1,60 @@
+{
+ "1": {
+  "head": "pass",
+  "base": "fail: AttributeError(\"'Response' object has no attribute 'apply_conditions'\")",
+  "errors": [],
+  "warnings": [
+   "on the base the proof fails only because a name the change adds is missing (fail: AttributeError(\"'Response' object has no attribute 'apply_conditions'\")); it shows the name is new, not the behaviour"
+  ]
+ },
+ "2": {
+  "head": "pass",
+  "base": "fail: AttributeError(\"'Response' object has no attribute 'apply_conditions'\")",
+  "errors": [],
+  "warnings": [
+   "on the base the proof fails only because a name the change adds is missing (fail: AttributeError(\"'Response' object has no attribute 'apply_conditions'\")); it shows the name is new, not the behaviour"
+  ]
+ },
+ "3": {
+  "head": "pass",
+  "base": "fail: AttributeError(\"'Response' object has no attribute 'apply_range'\")",
+  "errors": [],
+  "warnings": [
+   "on the base the proof fails only because a name the change adds is missing (fail: AttributeError(\"'Response' object has no attribute 'apply_range'\")); it shows the name is new, not the behaviour"
+  ]
+ },
+ "4": {
+  "head": "pass",
+  "base": "fail: AttributeError(\"'Response' object has no attribute 'apply_range'\")",
+  "errors": [],
+  "warnings": [
+   "on the base the proof fails only because a name the change adds is missing (fail: AttributeError(\"'Response' object has no attribute 'apply_range'\")); it shows the name is new, not the behaviour"
+  ]
+ },
+ "5": {
+  "head": "pass",
+  "base": "fail: AttributeError(\"'Response' object has no attribute 'apply_range'\")",
+  "errors": [],
+  "warnings": [
+   "on the base the proof fails only because a name the change adds is missing (fail: AttributeError(\"'Response' object has no attribute 'apply_range'\")); it shows the name is new, not the behaviour"
+  ]
+ },
+ "6": {
+  "head": "pass",
+  "base": "fail: TypeError(\"Unable to detect the MIME t...instead of a file, or set 'mimetype'.\")",
+  "errors": [],
+  "warnings": []
+ },
+ "7": {
+  "head": "pass",
+  "base": "fail: AssertionError('assert \\'\"1700000000.0...0-4\"\\n  + \"1700000000.0-4-3656855419\"')",
+  "errors": [],
+  "warnings": []
+ },
+ "8": {
+  "head": "pass",
+  "base": "pass",
+  "errors": [],
+  "warnings": []
+ }
+}

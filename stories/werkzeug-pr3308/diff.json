@@ -1,0 +1,1623 @@
+{
+ "tests": [
+  {
+   "test": "tests/test_apply_conditions.py::test_if_match",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_match_fail[value0-etag0]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_match_fail[value1-etag1]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_match_fail[value2-etag2]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_match_fail[value3-None]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_match_star_exists",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_match_star_fail",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_unmodified_since[value0-last_modified0]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_unmodified_since[value1-last_modified1]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_unmodified_since[value2-None]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_unmodified_since_fail",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_match_precedence",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_none_match[value0-etag0-304]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_none_match[value1-etag1-304]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_none_match[value2-etag2-304]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_none_match[value3-etag3-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_none_match[value4-None-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_none_match_post",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_none_match_star[True-304]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_none_match_star[False-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_modified_since[value0-last_modified0-304]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_modified_since[value1-last_modified1-304]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_modified_since[value2-last_modified2-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_modified_since[value3-None-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_modified_since_post",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_conditions.py::test_if_none_match_precedence",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_advertise",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_range",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_clamp_stop",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_clamp_suffix",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_start_too_large",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_only_first",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_precondition_applied",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_post",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_other_unit",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_no_length[None]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_no_length[0]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_if_range_etag[etag0-206]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_if_range_etag[etag1-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_if_range_etag[etag2-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_if_range_etag[None-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_if_range_date[last_modified0-206]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_if_range_date[last_modified1-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_if_range_date[last_modified2-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_apply_range.py::test_if_range_date[None-200]",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_accept",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_mime_accept",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_accept_matches",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_accept_mime_specificity",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_language_accept",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_set_header",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_list_header[a b-expect0]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_list_header[a b, c-expect1]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_list_header[a b, \"c, d\"-expect2]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_list_header[\"a\\\\\"b\", c-expect3]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_list_header[a\"b,c\", \"d e\"-expect4]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_list_header[a, ,,b,-expect5]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_list_header[a, \"b, c\", \"d, e-expect6]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_dict_header[foo=\"bar baz\", blah=42-expect0]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_dict_header[foo, bar=-expect1]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_dict_header[=foo, =-expect2]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_dict_header[a=1, b=\"2, 3\", c=\"4, d=5-expect3]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cache_control_header",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_csp_header",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_authorization_header",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_authorization_ignore_invalid_parameters",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_authorization_token_padding",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_authorization_basic_incorrect_padding",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_bad_authorization_header_encoding",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_authorization_basic_validate",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_authorization_eq",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_www_authenticate_header",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_www_authenticate_token_padding",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_www_authenticate_eq",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_remove_entity_headers",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_remove_hop_by_hop_headers",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header_empty[None-]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header_empty[-]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header_empty[;a=b-]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header_empty[v-v]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header_empty[v;-v]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=b;c=d;-expect0]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;  ; a=b ; -expect1]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a-expect2]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=-expect3]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;=b-expect4]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\"b\"-expect5]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\\xb5-expect6]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\"';'\";b=\"\\xb5\";-expect7]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\"b c\"-expect8]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\"b\\\\\"c\";d=e-expect9]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\"c:\\\\\\\\\"-expect10]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\"c:\\\\\"-expect11]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\"b\\\\\\\\\\\\\"c\"-expect12]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\"b%22c\"-expect13]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*=b-expect14]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*=ASCII'en'b-expect15]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*=US-ASCII''%62-expect16]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*=UTF-8''%C2%B5-expect17]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*=US-ASCII''%C2%B5-expect18]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*=BAD''%62-expect19]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*=UTF-8'''%F0%9F%90%8D'.txt-expect20]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a=\"\\U0001f40d.txt\"-expect21]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*0=b;a*1=c;d=e-expect22]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*0*=b-expect23]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[v;a*0*=UTF-8''b;a*1=c;a*2*=%C2%B5-expect24]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header[value25-expect25]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header_broken_values",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_options_header_case_insensitive",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_dump_options_header",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_dump_header",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_cookie",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_dump_cookie",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_bad_cookies",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_empty_keys_are_ignored",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_quoting",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_parse_set_cookie_directive",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_domain_resolving",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_unicode_dumping",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_unicode_keys",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_unicode_parsing",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_domain_encoding",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_maxsize",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_samesite_attribute[strict-foo=bar; SameSite=Strict]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_samesite_attribute[lax-foo=bar; SameSite=Lax]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_samesite_attribute[none-foo=bar; SameSite=None]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_samesite_attribute[None-foo=bar]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_samesite_invalid",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_partitioned",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestHTTPUtility::test_cookie_partitioned_sets_secure",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestRange::test_if_range_parsing",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestRange::test_range_parsing",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestRange::test_content_range_parsing",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::TestRegression::test_best_match_works",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_authorization_to_header[Basic V2Vya3pldWc6V2VrcnpldWc=]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_authorization_to_header[value1]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_parse_date[Sun, 06 Nov 1994 08:49:37 GMT    -expect0]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_parse_date[Sunday, 06-Nov-94 08:49:37 GMT-expect1]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_parse_date[ Sun Nov  6 08:49:37 1994-expect2]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_parse_date[foo-None]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_parse_date[ Sun 02 Feb 1343 08:49:37 GMT-expect4]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_parse_date[Thu, 01 Jan 1970 00:00:00 GMT-expect5]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_parse_date[Thu, 33 Jan 1970 00:00:00 GMT-None]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[value0-Sun, 06 Nov 1994 08:49:37 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[value1-Sun, 06 Nov 1994 16:49:37 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[value2-Sun, 06 Nov 1994 08:49:37 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[0-Thu, 01 Jan 1970 00:00:00 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[value4-Thu, 01 Jan 1970 00:00:00 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[value5-Mon, 01 Jan 0001 00:00:00 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[value6-Tue, 01 Jan 0999 00:00:00 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[value7-Wed, 01 Jan 1000 00:00:00 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[value8-Wed, 01 Jan 2020 00:00:00 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_http_date[value9-Wed, 01 Jan 2020 00:00:00 GMT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_accept_invalid_float[.5]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_accept_invalid_float[+0.5]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_accept_invalid_float[0.5_1]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_accept_invalid_float[\\U0001fbf0.\\U0001fbf5]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_accept_valid_int_one_zero",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_range_invalid_int[\\U0001fbf1\\U0001fbf2\\U0001fbf3]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_range_invalid_int[+1-]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_range_invalid_int[1-1_23]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_content_range_invalid_int[*/\\U0001fbf1\\U0001fbf2\\U0001fbf3]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_content_range_invalid_int[1-+2/3]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_http.py::test_content_range_invalid_int[1_23-125/*]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_path[path0]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_path[/Users/omojumiller/dev/comprehension/demo-repos/.worktrees/werkzeug-6b4134a972/tests/res/index.html]",
+   "before": "absent",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_x_sendfile",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_last_modified",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_file",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_object",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_object_mimetype_from_name",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_text_mode_fails[<lambda>0]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_text_mode_fails[<lambda>1]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_disposition_name[False-inline]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_disposition_name[True-attachment]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_object_attachment_requires_name",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_non_ascii_name[index.html-index.html-None]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_non_ascii_name[\\xd1and\\xfa\\uff0fping\\xfcino.txt-\"Nandu/pinguino.txt\"-%C3%91and%C3%BA%EF%BC%8Fping%C3%BCino.txt]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_non_ascii_name[V\\xf6gel.txt-Vogel.txt-V%C3%B6gel.txt]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_non_ascii_name[\\u0442\\u0435:/\\u0441\\u0442-\":/\"-%D1%82%D0%B5%3A%2F%D1%81%D1%82]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_non_ascii_name[(\\u0442\\u0435\\u0441\\u0442.txt-\"(.txt\"-%28%D1%82%D0%B5%D1%81%D1%82.txt]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_non_ascii_name[(test.txt-\"(test.txt\"-None]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_no_cache_conditional_default",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_max_age[0-False]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_max_age[60-True]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_etag",
+   "before": "fail",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_content_encoding[True]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_content_encoding[False]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_from_directory[/Users/omojumiller/dev/comprehension/demo-repos/.worktrees/werkzeug-6b4134a972/tests/res-test.txt]",
+   "before": "absent",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_from_directory[directory1-path1]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_from_directory_not_found[../res/test.txt]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_from_directory_not_found[nothing.txt]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_from_directory_not_found[null\\x00.txt]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_root_path",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_send_file.py::test_max_age_callable",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_base_request",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_query_string_is_bytes",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_request_repr",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_access_route",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_url_request_descriptors",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_url_request_descriptors_query_quoting",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_url_request_descriptors_hosts",
+   "before": "fail",
+   "after": "fail"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_authorization",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_authorization_with_unicode",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_request_application",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_request_access_control",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_access_control",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_base_response",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status_code[200-200 OK]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status_code[404-404 Not Found]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status_code[588-588 Unknown]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status_code[999-999 Unknown]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status[404-404-404 Not Found]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status[588-588-588 Unknown]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status[999-999-999 Unknown]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status[200 OK-200-200 OK]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status[999 WTF-999-999 WTF]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status[wtf-0-0 wtf]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status[200 TEA POT-200-200 TEA POT]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status[200-200-200 OK]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_set_status[400-400-400 Bad Request]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_init_status_empty_string",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_type_forcing",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_accept",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_etag_request",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_user_agent",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_stream_wrapping",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_data_descriptor_triggers_parsing",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_get_data_method_parsing_caching_behavior",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_etag_response_freezing",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_authenticate",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_authenticate_quoted_qop",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_stream",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_common_response_descriptors",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_common_request_descriptors",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_request_mimetype_always_lowercase",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_shallow_mode",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_form_parsing_failed",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_file_closing",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_file_closing_with",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_streamed",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_iter_wrapping",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_freeze",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_content_length_uses_encode",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_other_method_payload",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_urlfication",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_new_response_iterator_behavior",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_values",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_headers_passthrough",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_304_no_content_length",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_ranges",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_csp",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_auto_content_length",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_stream_content_length",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_disabled_auto_content_length",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_location_header_autocorrect[False-/test-/test]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_location_header_autocorrect[False-/\\\\\\\\test.example?q-/%5C%5Ctest.example?q]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_location_header_autocorrect[True-/test-http://localhost/test]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_location_header_autocorrect[True-test-http://localhost/a/b/test]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_location_header_autocorrect[True-./test-http://localhost/a/b/test]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_location_header_autocorrect[True-../test-http://localhost/a/test]",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_204_and_1XX_response_has_no_content_length",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_malformed_204_response_has_no_content_length",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_request_method_case_sensitivity",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_write_length",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_stream_zip",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::TestSetCookie::test_secure",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::TestSetCookie::test_httponly",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::TestSetCookie::test_secure_and_httponly",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::TestSetCookie::test_samesite",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::TestJSON::test_request",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::TestJSON::test_response",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::TestJSON::test_bad_content_type",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::TestJSON::test_bad_data",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::TestJSON::test_cache_disabled",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_coop",
+   "before": "pass",
+   "after": "pass"
+  },
+  {
+   "test": "tests/test_wrappers.py::test_response_coep",
+   "before": "pass",
+   "after": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "file": "src/werkzeug/datastructures/etag.py",
+   "function": "ETagSet.__init__",
+   "kind": "modified",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/datastructures/range.py",
+   "function": "IfRange.check",
+   "kind": "added",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/datastructures/range.py",
+   "function": "Range.range_for_length",
+   "kind": "modified",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/datastructures/range.py",
+   "function": "Range._private_range_for_length",
+   "kind": "modified",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/datastructures/range.py",
+   "function": "Range.make_content_range",
+   "kind": "modified",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/datastructures/range.py",
+   "function": "Range.to_content_range_header",
+   "kind": "modified",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/http.py",
+   "function": "is_resource_modified",
+   "kind": "removed",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/http.py",
+   "function": "_is_resource_modified",
+   "kind": "added",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/http.py",
+   "function": "is_byte_range_valid",
+   "kind": "removed",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/http.py",
+   "function": "_is_byte_range_valid",
+   "kind": "added",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/http.py",
+   "function": "__getattr__",
+   "kind": "modified",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/middleware/shared_data.py",
+   "function": "SharedDataMiddleware.__init__",
+   "kind": "modified",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/middleware/shared_data.py",
+   "function": "SharedDataMiddleware.__call__",
+   "kind": "modified",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/middleware/shared_data.py",
+   "function": "SharedDataMiddleware.generate_etag",
+   "kind": "removed",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/sansio/http.py",
+   "function": "is_resource_modified",
+   "kind": "removed",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/sansio/http.py",
+   "function": "_is_resource_modified",
+   "kind": "added",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/sansio/http.py",
+   "function": "__getattr__",
+   "kind": "added",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/test.py",
+   "function": "EnvironBuilder.__init__",
+   "kind": "modified",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/utils.py",
+   "function": "send_file",
+   "kind": "modified",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/wrappers/response.py",
+   "function": "Response.apply_conditions",
+   "kind": "added",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/wrappers/response.py",
+   "function": "Response._wrap_range_response",
+   "kind": "removed",
+   "reached": false
+  },
+  {
+   "file": "src/werkzeug/wrappers/response.py",
+   "function": "Response._is_range_request_processable",
+   "kind": "removed",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/wrappers/response.py",
+   "function": "Response._process_range_request",
+   "kind": "removed",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/wrappers/response.py",
+   "function": "Response.apply_range",
+   "kind": "added",
+   "reached": true
+  },
+  {
+   "file": "src/werkzeug/wrappers/response.py",
+   "function": "Response.make_conditional",
+   "kind": "modified",
+   "reached": false
+  }
+ ],
+ "touched": [
+  "src/werkzeug/datastructures/etag.py::ETagSet.__init__",
+  "src/werkzeug/datastructures/range.py::IfRange.check",
+  "src/werkzeug/datastructures/range.py::Range._private_range_for_length",
+  "src/werkzeug/datastructures/range.py::Range.make_content_range",
+  "src/werkzeug/datastructures/range.py::Range.range_for_length",
+  "src/werkzeug/datastructures/range.py::Range.to_content_range_header",
+  "src/werkzeug/http.py::__getattr__",
+  "src/werkzeug/http.py::_is_byte_range_valid",
+  "src/werkzeug/http.py::_is_resource_modified",
+  "src/werkzeug/http.py::is_byte_range_valid",
+  "src/werkzeug/http.py::is_resource_modified",
+  "src/werkzeug/middleware/shared_data.py::SharedDataMiddleware.__call__",
+  "src/werkzeug/middleware/shared_data.py::SharedDataMiddleware.__init__",
+  "src/werkzeug/middleware/shared_data.py::SharedDataMiddleware.generate_etag",
+  "src/werkzeug/sansio/http.py::__getattr__",
+  "src/werkzeug/sansio/http.py::_is_resource_modified",
+  "src/werkzeug/sansio/http.py::is_resource_modified",
+  "src/werkzeug/test.py::EnvironBuilder.__init__",
+  "src/werkzeug/utils.py::send_file",
+  "src/werkzeug/wrappers/response.py::Response._is_range_request_processable",
+  "src/werkzeug/wrappers/response.py::Response._process_range_request",
+  "src/werkzeug/wrappers/response.py::Response._wrap_range_response",
+  "src/werkzeug/wrappers/response.py::Response.apply_conditions",
+  "src/werkzeug/wrappers/response.py::Response.apply_range",
+  "src/werkzeug/wrappers/response.py::Response.make_conditional"
+ ],
+ "proofs": [
+  "tests/test_apply_conditions.py::test_if_match",
+  "tests/test_apply_conditions.py::test_if_match_fail[value0-etag0]",
+  "tests/test_apply_conditions.py::test_if_match_fail[value1-etag1]",
+  "tests/test_apply_conditions.py::test_if_match_fail[value2-etag2]",
+  "tests/test_apply_conditions.py::test_if_match_fail[value3-None]",
+  "tests/test_apply_conditions.py::test_if_match_star_exists",
+  "tests/test_apply_conditions.py::test_if_match_star_fail",
+  "tests/test_apply_conditions.py::test_if_unmodified_since[value0-last_modified0]",
+  "tests/test_apply_conditions.py::test_if_unmodified_since[value1-last_modified1]",
+  "tests/test_apply_conditions.py::test_if_unmodified_since[value2-None]",
+  "tests/test_apply_conditions.py::test_if_unmodified_since_fail",
+  "tests/test_apply_conditions.py::test_if_match_precedence",
+  "tests/test_apply_conditions.py::test_if_none_match[value0-etag0-304]",
+  "tests/test_apply_conditions.py::test_if_none_match[value1-etag1-304]",
+  "tests/test_apply_conditions.py::test_if_none_match[value2-etag2-304]",
+  "tests/test_apply_conditions.py::test_if_none_match[value3-etag3-200]",
+  "tests/test_apply_conditions.py::test_if_none_match[value4-None-200]",
+  "tests/test_apply_conditions.py::test_if_none_match_post",
+  "tests/test_apply_conditions.py::test_if_none_match_star[True-304]",
+  "tests/test_apply_conditions.py::test_if_none_match_star[False-200]",
+  "tests/test_apply_conditions.py::test_if_modified_since[value0-last_modified0-304]",
+  "tests/test_apply_conditions.py::test_if_modified_since[value1-last_modified1-304]",
+  "tests/test_apply_conditions.py::test_if_modified_since[value2-last_modified2-200]",
+  "tests/test_apply_conditions.py::test_if_modified_since[value3-None-200]",
+  "tests/test_apply_conditions.py::test_if_modified_since_post",
+  "tests/test_apply_conditions.py::test_if_none_match_precedence",
+  "tests/test_apply_range.py::test_advertise",
+  "tests/test_apply_range.py::test_range",
+  "tests/test_apply_range.py::test_clamp_stop",
+  "tests/test_apply_range.py::test_clamp_suffix",
+  "tests/test_apply_range.py::test_start_too_large",
+  "tests/test_apply_range.py::test_only_first",
+  "tests/test_apply_range.py::test_precondition_applied",
+  "tests/test_apply_range.py::test_post",
+  "tests/test_apply_range.py::test_other_unit",
+  "tests/test_apply_range.py::test_no_length[None]",
+  "tests/test_apply_range.py::test_no_length[0]",
+  "tests/test_apply_range.py::test_if_range_etag[etag0-206]",
+  "tests/test_apply_range.py::test_if_range_etag[etag1-200]",
+  "tests/test_apply_range.py::test_if_range_etag[etag2-200]",
+  "tests/test_apply_range.py::test_if_range_etag[None-200]",
+  "tests/test_apply_range.py::test_if_range_date[last_modified0-206]",
+  "tests/test_apply_range.py::test_if_range_date[last_modified1-200]",
+  "tests/test_apply_range.py::test_if_range_date[last_modified2-200]",
+  "tests/test_apply_range.py::test_if_range_date[None-200]",
+  "tests/test_send_file.py::test_file",
+  "tests/test_send_file.py::test_object",
+  "tests/test_send_file.py::test_etag"
+ ]
+}

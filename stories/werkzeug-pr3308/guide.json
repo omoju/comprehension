@@ -1,0 +1,2695 @@
+{
+ "arrival": [
+  {
+   "text": "The description says the old method `make_conditional` is deprecated and split into `apply_conditions` and `apply_range`, and that `send_file` and the static-file middleware are rebuilt on top of them.",
+   "ground": "told",
+   "cite": {
+    "test": null,
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": "description"
+   }
+  },
+  {
+   "text": "The context holds no review and no reviewer comment, human or automated, so I do not know whether anyone has read this change.",
+   "ground": "unknown",
+   "cite": {
+    "test": null,
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": null
+   }
+  },
+  {
+   "text": "All 13 checks on the pull request report success.",
+   "ground": "told",
+   "cite": {
+    "test": null,
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": "checks"
+   }
+  },
+  {
+   "text": "6 of the 19 things the spec asks for are run by no changed test.",
+   "ground": "count",
+   "cite": {
+    "test": null,
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": "spec_not_run"
+   }
+  },
+  {
+   "text": "13 changed places are reached by no run.",
+   "ground": "count",
+   "cite": {
+    "test": null,
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": "unreached"
+   }
+  },
+  {
+   "text": "Every run calls the new methods directly on a response built inside the test, and none sends a request through a served application.",
+   "ground": "told",
+   "cite": {
+    "test": null,
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": "note"
+   }
+  }
+ ],
+ "stops": [
+  {
+   "id": "s18",
+   "doing": [
+    {
+     "text": "The spec asks that the part that serves static files, `SharedDataMiddleware`, go through `send_file`, so it can refuse a failed condition and send part of a file.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s18",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The change rewrites the middleware to do that, and no changed test exercises it.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The page notes that, by reading the code, a middleware with default settings never answers 304 or 206, because its `cache` setting now defaults to None.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "If that reading is right, the default behaviour is the opposite of what this spec line asks for.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "The rewritten `SharedDataMiddleware.__call__` is at these lines; look for the `conditional` argument passed to `send_file`.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/middleware/shared_data.py",
+      "lines": "213-256",
+      "source": null
+     }
+    },
+    {
+     "text": "The changed defaults are in `SharedDataMiddleware.__init__`.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/middleware/shared_data.py",
+      "lines": "77-132",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Sites that serve static files with default settings could stop getting 304 answers and re-download every asset.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Will you accept a rewritten static-file server with no test, or do you want one request run through it first?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "doing": [
+    {
+     "text": "The spec asks that the freshness check report one of four outcomes (200, 304, 412 or 416), not just yes or no.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s4",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The change does not alter what `is_resource_modified` returns; it deprecates the function and the two new methods do their own checks.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "This spec line is answered in a different way from how it is written.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The tests of the old function were removed and no changed test calls it.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "The renamed function `_is_resource_modified` is at these lines.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/http.py",
+      "lines": "1151-1186",
+      "source": null
+     }
+    },
+    {
+     "text": "The hook that keeps the old name working with a warning is `__getattr__` in the same file.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/http.py",
+      "lines": "1492-1548",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Code that still imports the old name could break or behave differently, and no test would show it.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is deprecating the old check, in place of giving it four outcomes, an acceptable answer to this line of the spec?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "doing": [
+    {
+     "text": "The spec asks that a Range header that makes no sense be ignored and the whole response sent, where before it was a 416 error.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s13",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "Every changed test builds its Range header from valid values, so none sends an invalid one.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "This is a change in what clients see, and only reading the code supports it.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "The new method `Response.apply_range` is at these lines; look for what it does when the Range header does not parse.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "715-761",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "A client that sends a malformed Range header could get an error or a wrong partial body, and nothing would catch it.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Do you want a test that sends an invalid Range header before you approve?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "doing": [
+    {
+     "text": "The spec asks that checking a request's conditions not add a Date header to the response.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s10",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The change removes the code that set Date and removes the old tests that expected it.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "No changed test checks that Date is absent.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read `Response.apply_conditions` and confirm it sets no Date header.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "650-713",
+      "source": null
+     }
+    },
+    {
+     "text": "Then read the deprecated wrapper `Response.make_conditional` for the same thing.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "763-827",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "An existing caller that relied on `make_conditional` to set Date would send responses without it.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is removal of the code enough proof for you, or do you want a test that asserts the header is absent?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "doing": [
+    {
+     "text": "The spec asks that checking a request's conditions not work out the length of the body a second time.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s11",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The change removes the code in `make_conditional` that calculated Content-Length.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "No changed test checks this.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "The page notes that a response without Content-Length now never gets a range applied.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read the deprecated wrapper `Response.make_conditional` and confirm no length is computed.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "763-827",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Callers who counted on the old method to fill in Content-Length could silently lose range support.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Are you content that existing callers must now set the length themselves?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "doing": [
+    {
+     "text": "The spec asks that a response can only say it accepts ranges in bytes, with no other unit possible.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s6",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "`apply_range` always sets Accept-Ranges to bytes and takes no value for it.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "No changed test tries to set another value.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "The page notes that a string passed as `accept_ranges` to the old method is now treated as True.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read how `Response.make_conditional` handles its `accept_ranges` argument.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "763-827",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "A caller that passed a custom unit would now advertise bytes without any warning about that argument.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is it acceptable that a custom unit is silently turned into bytes?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "doing": [
+    {
+     "text": "The spec asks that conditions be checked before ranges are applied.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s2",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a range was asked for on a response already set to 304, and the status stayed 304 with no range applied.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_precondition_applied",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The test sets the 304 status by hand, and no changed test sends a condition and a range together through both methods.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "So the run shows that `apply_range` respects a 304, not that the two methods are called in the right order.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read `send_file` for the order in which it calls the two methods.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/utils.py",
+      "lines": "304-551",
+      "source": null
+     }
+    },
+    {
+     "text": "Read `Response.make_conditional` for the same order.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "763-827",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "A caller that applies the range first would send partial content where a 304 or 412 was due.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is a hand-set 304 enough evidence of the order, or do you want one test with both headers through both methods?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "doing": [
+    {
+     "text": "The spec asks that a failed precondition raise a 412 error, so the original body and headers are not sent.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s12",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, an If-Unmodified-Since date one day before Last-Modified raised a 412 Precondition Failed error.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_unmodified_since_fail",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The tests check that the error is raised, and none looks at the body or headers of the 412 response that would be sent.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "The page notes that the old code set status 412 and returned the response with its body, so failure has turned from a return value into an exception.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read where `Response.apply_conditions` raises the error.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "650-713",
+      "source": null
+     }
+    },
+    {
+     "text": "Read how `send_file` closes the file and re-raises.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/utils.py",
+      "lines": "304-551",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Code that expects a response back and does not handle the exception could turn a 412 into a server error.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is the move from a returned 412 response to a raised error acceptable for existing callers?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "doing": [
+    {
+     "text": "The spec asks that the set of ETags from a request be given the response's ETag itself and check its weak or strong marker directly.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s17",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, an If-None-Match with the same value gave 304 whether the ETag was weak or strong.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_none_match[value1-etag1-304]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "These tests reach the ETag set only through `apply_conditions`; no changed test calls `contains_strong` or `contains_weak` on its own.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "The page notes that the set now keeps its strong tags even when it also holds `*`, and no run has a set with both.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "The changed constructor `ETagSet.__init__` is at these lines.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/datastructures/etag.py",
+      "lines": "126-134",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "A header that mixes `*` with named tags could be judged differently than before, unseen by any test.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is indirect coverage through `apply_conditions` enough for a public data structure that changed?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "x7",
+   "doing": [
+    {
+     "text": "The ETag that `send_file` gives a file on disk is now built from its date and size only.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "No line of the spec asks for this.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The account of the run shows only a 200 response before and after, not the ETag value.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_send_file.py::test_etag",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The page notes that the ETag changes for every file served through `send_file`, so clients revalidate once after upgrading.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read the part of `send_file` that builds the ETag.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/utils.py",
+      "lines": "304-551",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Two versions of a file with the same size and the same timestamp would share an ETag and a client could keep the stale one.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The page notes that a caller-supplied `last_modified` now feeds the ETag in place of the file's real date.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Nobody asked for a new ETag format; do you accept it and the one-time revalidation it causes?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "x6",
+   "doing": [
+    {
+     "text": "`send_file` takes an open file object and fills in the name, type, length and date where the file gives them.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "In the run, a four-byte in-memory file got no Content-Disposition, the application/octet-stream type, a Content-Length of 4 and no Last-Modified date.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_send_file.py::test_object",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The page notes that the ETag for an in-memory file is its size alone, so two different files of equal length share an ETag.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "The page also notes that `send_file` now seeks the file to 0 and calls methods a simple read-only object may not have.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read the file-object branch of `send_file`.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/utils.py",
+      "lines": "304-551",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "A client holding one generated file could be told 304 for a different file of the same length.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Should in-memory files get an ETag at all when size is the only thing it rests on?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "x4",
+   "doing": [
+    {
+     "text": "A range that runs past the end of the content is cut back to the end.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "In the run, a range from byte 7 to far past the end of a ten byte response gave Content-Range bytes 7-9/10 and Content-Length 3.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_clamp_stop",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "Another run listed under this stop checked If-None-Match set to `*`, which is not about ranges.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_none_match_star[False-200]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "So only one of the runs filed here speaks to the clamp.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the `test_clamp_stop` run on this screen and ignore the If-None-Match and If-Modified-Since runs beside it.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The arithmetic is in `Range.make_content_range`.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/datastructures/range.py",
+      "lines": "176-200",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "The page notes that a suffix range on a zero-length body now yields the text 'bytes 0--1/0' for direct callers of `make_content_range`.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is one run enough for this clamp, and does the zero-length case need a guard?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "x2",
+   "doing": [
+    {
+     "text": "An If-None-Match that matches gives 304 on GET and 412 on POST.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "In the run, If-None-Match set to `*` gave 304 when the resource exists.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_none_match_star[True-304]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "In the run, a POST with an If-Modified-Since date after Last-Modified stayed 200.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_modified_since_post",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The page notes that a handler for POST, PUT or DELETE that reaches this logic now gets an exception where the old code did nothing.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read the If-None-Match branch of `Response.apply_conditions`.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "650-713",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "The page notes that after a 304 the body is not cleared in this method and is left to the response at send time.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "If that later step is skipped, a 304 could go out with a body.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Are you content that the `*` handling depends on the caller saying whether the resource exists?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "x8",
+   "doing": [
+    {
+     "text": "`send_from_directory` still serves a file, now through the new `send_file`.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The account of the run shows a 200 response and nothing about headers or body.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_send_file.py::test_from_directory[/Users/omojumiller/dev/comprehension/demo-repos/.worktrees/werkzeug-6b4134a972/tests/res-test.txt]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The page notes that the served body was the file's content, b'FOUND\\n'.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the `test_from_directory` run on this screen.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Any behaviour change in `send_file`, such as the new ETag or the raised 412, reaches every user of `send_from_directory` too.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is a plain 200 enough to show this path is unharmed?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "x5",
+   "doing": [
+    {
+     "text": "In the run, a POST request with a Range header stayed 200.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_post",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a range on a response with no Content-Length stayed 200.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_no_length[None]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The page notes that only GET gets a range now, and no test sends HEAD with a Range header.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "The page notes that `apply_range` takes no length argument, so a response without Content-Length never gets a range.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read the early exits at the top of `Response.apply_range`.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "715-761",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Streamed responses of unknown length that used to support resume or seek could lose it.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is it right that a response with no known length can never be served in part?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "x1",
+   "doing": [
+    {
+     "text": "In the run, an If-Match with the same strong ETag as the response stayed 200.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_match",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, If-Match set to `*` against a resource marked as existing stayed 200.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_match_star_exists",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "This is the passing side of If-Match, which no spec line names on its own.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the two runs on this screen; the failing side is under the 412 stop.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Little, since the run shows both cases.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Do you agree this is part of the asked-for work and not extra scope?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "x3",
+   "doing": [
+    {
+     "text": "In the run, a call with no Range header stayed 200, set Accept-Ranges to bytes and set no Content-Range.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_advertise",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a request for the first five bytes of ten gave 206, Content-Range bytes 0-4/10, Content-Length 5 and the body 01234.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_range",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "This is the basic working of the new range method, which no spec line names on its own.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "The page notes that Accept-Ranges is set on every call, including calls that then exit without applying a range.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the two runs on this screen.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "A POST or lengthless response would advertise byte ranges that it then never honours.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Should Accept-Ranges be advertised on responses that will never serve a range?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "unrun",
+   "doing": [
+    {
+     "text": "13 changed places are reached by no run.",
+     "ground": "count",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "unreached"
+     }
+    },
+    {
+     "text": "They include the deprecated `make_conditional` wrapper, the rewritten static-file middleware, and the hooks that keep old function names importable with a warning.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "Every test that called `make_conditional` was deleted, so nothing shows what existing callers of it now get.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "The page lists what those callers lose: no Date header, no computed Content-Length, and a raised error where status 412 was set.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Start with `Response.make_conditional`, the path existing users are still on.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/wrappers/response.py",
+      "lines": "763-827",
+      "source": null
+     }
+    },
+    {
+     "text": "Then try the old imports by hand through `__getattr__`; the page notes a '4/0' typo in one warning and a '3.3' removal version where the others say 4.0.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "The deprecated paths are the ones every existing user runs on the day they upgrade, and they are the ones with no test.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The page notes that subclasses overriding the removed `generate_etag` or `_wrap_range_response` are bypassed without notice.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Which of these places must have a test or a hand check before you approve, and which will you accept on reading alone?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s1",
+   "doing": [
+    {
+     "text": "The spec asks that conditions apply to requests that change things, such as POST, and not only to GET and HEAD.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s1",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a POST with an If-None-Match that matches the response's ETag raised a 412 Precondition Failed error.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_none_match_post",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The run settles the asked-for behaviour for POST.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_none_match_post",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The page notes that write handlers reaching this logic now get an exception where the old code did nothing.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the `test_if_none_match_post` run on this screen.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Existing POST, PUT or DELETE handlers that call the old method could start refusing requests they used to accept.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "The spec asked for this; are you ready for write requests to be refused on upgrade?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "doing": [
+    {
+     "text": "The spec asks that an ETag be compared as strong or as weak depending on which header is checked.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s3",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, an If-Range ETag gave 206 only for the same strong ETag and 200 in every other case.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_if_range_etag[etag0-206]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "In the run, If-None-Match gave 304 when the values matched, weak or strong.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_none_match[value0-etag0-304]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, the failing If-Match cases, including a weak ETag with the same value, raised 412.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_match_fail[value1-etag1]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the thirteen runs on this screen, grouped by header.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "The page notes that a request with If-Match against a response with no ETag is now refused, where the old code let it through.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Do the cases in these runs cover the comparisons you care about?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "doing": [
+    {
+     "text": "The spec asks that an If-Range date match only when it equals the Last-Modified date exactly.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s9",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, the status was 206 only when the two dates were equal and 200 in every other case.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_if_range_date[last_modified0-206]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The page notes that one of these cases would have had the range applied under the old less-than-or-equal comparison.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "The comparison is in `IfRange.check`.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/datastructures/range.py",
+      "lines": "37-55",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Clients that send an If-Range date later than Last-Modified will now get the whole file where they used to get a part.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Does the run satisfy you that the exact match is in place?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "doing": [
+    {
+     "text": "The spec asks that If-Match take precedence over If-Unmodified-Since, and If-None-Match over If-Modified-Since.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s7",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a matching If-Match with a date that would fail alone stayed 200.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_match_precedence",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "In the run, a non-matching If-None-Match with a date that would give 304 alone stayed 200.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_none_match_precedence",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the two precedence runs on this screen.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Little, since the run shows both pairs.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Do these two runs settle the precedence rule for you?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "doing": [
+    {
+     "text": "The spec asks that the If-Unmodified-Since header be checked and not ignored.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s8",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a date one day before the response's Last-Modified raised a 412 Precondition Failed error.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_unmodified_since_fail",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "In the run, the passing cases, such as a date equal to Last-Modified, stayed 200.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_conditions.py::test_if_unmodified_since[value0-last_modified0]",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the four If-Unmodified-Since runs on this screen.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Clients that already send this header will start to see 412 where it was ignored before.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is a response with no Last-Modified passing this check the behaviour you want?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "doing": [
+    {
+     "text": "The spec asks that a range be applied only when its unit is bytes.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s5",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a range in a unit named other left the status at 200.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_other_unit",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The run settles this line of the spec.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_other_unit",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the `test_other_unit` run on this screen.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Little; an application that relied on a custom unit would now get the whole body with no error.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is silently ignoring other units, with no error, what you want?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "doing": [
+    {
+     "text": "The spec asks that a valid range that cannot be satisfied give 416.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s14",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a range starting at byte 20 of a ten byte response raised a 416 Range Not Satisfiable error.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_start_too_large",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The run settles this line of the spec.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_start_too_large",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the `test_start_too_large` run on this screen.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "Little, since the run shows it.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is one unsatisfiable case enough for you?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "doing": [
+    {
+     "text": "The spec asks that when several ranges are requested, only the first be used and the response not be 416.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s15",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a request for bytes 0 to 4 and bytes 5 to 9 gave Content-Range bytes 0-4/10 and Content-Length 5.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_only_first",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The run settles this line of the spec.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_only_first",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Look at the `test_only_first` run on this screen.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "A client that expects a multi-part answer gets only the first part and must ask again for the rest.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Does this run settle the multi-range rule for you?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "doing": [
+    {
+     "text": "The spec asks that a suffix range longer than the whole content be clamped to the whole content.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s16",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, a request for the last 100 bytes of a ten byte response gave Content-Range bytes 0-9/10 and Content-Length 10.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_apply_range.py::test_clamp_suffix",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The page notes this is the one clamp case whose outcome changes, from 416 before to a full-body 206 now.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "The changed arithmetic is in `Range._private_range_for_length`.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/datastructures/range.py",
+      "lines": "160-174",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "The page notes that the deprecated `range_for_length` shares this code, so its callers also get the clamp where they got None.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "Is it acceptable that the deprecated method changes its answer too?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "doing": [
+    {
+     "text": "The spec asks that `send_file` work out the length and other properties of an open file object from the file itself.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": "s19",
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "In the run, an open file passed with no name, type or size got the file's name, the text/plain type, a Content-Length of 6 and a Last-Modified date.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_send_file.py::test_file",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "why": [
+    {
+     "text": "The run settles the asked-for case of a real file opened by name.",
+     "ground": "run",
+     "cite": {
+      "test": "tests/test_send_file.py::test_file",
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    },
+    {
+     "text": "The page notes that the path is taken from the file's `name` whenever it has one, and for a file opened from a descriptor that name is a number.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    }
+   ],
+   "look": [
+    {
+     "text": "Read the file-object branch of `send_file`.",
+     "ground": "read",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": "src/werkzeug/utils.py",
+      "lines": "304-551",
+      "source": null
+     }
+    }
+   ],
+   "risk": [
+    {
+     "text": "The page notes that with `use_x_sendfile` on, a file object now produces an X-Sendfile header, which a removed test said must not happen.",
+     "ground": "told",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": "note"
+     }
+    },
+    {
+     "text": "Unusual file objects, such as ones from a descriptor, could crash or expose a wrong name.",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ],
+   "yours": [
+    {
+     "text": "The common case is shown; do the unusual file objects need a run before you approve?",
+     "ground": "guess",
+     "cite": {
+      "test": null,
+      "spec": null,
+      "file": null,
+      "lines": null,
+      "source": null
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "stop": "s2",
+   "question": "How did the run check that a range is not applied once a condition has decided the response?",
+   "answer": "It asked for a range on a response whose status was already set to 304, and the status stayed 304 with no range applied.",
+   "wrong": [
+    "It sent one request with both a condition and a Range header through both new methods.",
+    "It sent a request through a served application and read the 304 that came back.",
+    "It called the old `make_conditional` method and compared the result with the new methods."
+   ],
+   "ground": "run",
+   "cite": {
+    "test": "tests/test_apply_range.py::test_precondition_applied",
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": null
+   }
+  },
+  {
+   "stop": "s12",
+   "question": "What happened in the run when the If-Unmodified-Since date was one day before the response's Last-Modified date?",
+   "answer": "It raised a 412 Precondition Failed error.",
+   "wrong": [
+    "The response came back with its status set to 412 and its body intact.",
+    "The status stayed 200 because the header was ignored.",
+    "The status was set to 304."
+   ],
+   "ground": "run",
+   "cite": {
+    "test": "tests/test_apply_conditions.py::test_if_unmodified_since_fail",
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": null
+   }
+  },
+  {
+   "stop": "s3",
+   "question": "A range request carries an If-Range ETag, and the response has the same value marked weak. What status did the run show?",
+   "answer": "200: the range was applied only for the same strong ETag.",
+   "wrong": [
+    "206, because the values are the same.",
+    "412, because the weak ETag fails the precondition.",
+    "416, because the range cannot be satisfied."
+   ],
+   "ground": "run",
+   "cite": {
+    "test": "tests/test_apply_range.py::test_if_range_etag[etag1-200]",
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": null
+   }
+  },
+  {
+   "stop": "s16",
+   "question": "What did the run show when the last 100 bytes of a ten byte response were asked for?",
+   "answer": "Content-Range was bytes 0-9/10 and Content-Length was 10.",
+   "wrong": [
+    "It raised a 416 Range Not Satisfiable error.",
+    "The status stayed 200 and no Content-Range was set.",
+    "Content-Range was bytes 0-99/10 and Content-Length was 100."
+   ],
+   "ground": "run",
+   "cite": {
+    "test": "tests/test_apply_range.py::test_clamp_suffix",
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": null
+   }
+  },
+  {
+   "stop": "s1",
+   "question": "What happened in the run when a POST request carried an If-None-Match that matched the response's ETag?",
+   "answer": "It raised a 412 Precondition Failed error.",
+   "wrong": [
+    "The status was set to 304, as for a GET.",
+    "The status stayed 200 because conditions only apply to GET and HEAD.",
+    "It raised a 416 Range Not Satisfiable error."
+   ],
+   "ground": "run",
+   "cite": {
+    "test": "tests/test_apply_conditions.py::test_if_none_match_post",
+    "spec": null,
+    "file": null,
+    "lines": null,
+    "source": null
+   }
+  }
+ ],
+ "meta": {
+  "provider": "claude-cli",
+  "model": "claude-fable-5-2",
+  "cost": 1.2696,
+  "told": [
+   "checks",
+   "description",
+   "note"
+  ],
+  "repairs": 0
+ }
+}

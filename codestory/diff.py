@@ -454,6 +454,8 @@ def main() -> int:
         out.unlink(missing_ok=True)
         merged = {"fn": "scenario", "file": "scenario", "line": 1, "args": {}, "calls": [], "lines": {}}
         for spec in a.spec:
+            out.unlink(missing_ok=True)  # the pytest tracer appends to a file it finds: without this, every spec's
+            # tests were counted again with each later spec (five test files made 278 tests read as 710)
             code, tail = run_traced(pkg_dir, spec, out, soft=side == "base", timeout=a.timeout, runner=a.runner,
                                     env_extra={"CS_INCLUDE": a.include})
             if code is None:

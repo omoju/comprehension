@@ -1,0 +1,514 @@
+{
+ "fn": "scenario",
+ "file": "scenario",
+ "line": 1,
+ "args": {},
+ "calls": [
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_01.py::test_matching_if_match_leaves_status_200",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_01.py",
+   "line": 44,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_01.py::test_mismatched_if_match_raises_instead_of_setting_a_status",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_01.py",
+   "line": 50,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_01.py::test_star_is_decided_by_exists_not_by_the_etag",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_01.py",
+   "line": 55,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_01.py::test_if_unmodified_since_same_instant_passes_and_a_day_before_raises",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_01.py",
+   "line": 64,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_01.py::test_matching_if_match_wins_over_stale_if_unmodified_since",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_01.py",
+   "line": 75,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_02.py::test_get_with_matching_if_none_match_becomes_304",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_02.py",
+   "line": 44,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_02.py::test_post_with_matching_if_none_match_raises",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_02.py",
+   "line": 49,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_02.py::test_star_is_decided_by_exists_not_by_the_etag",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_02.py",
+   "line": 54,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_02.py::test_get_with_equal_if_modified_since_becomes_304",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_02.py",
+   "line": 63,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_02.py::test_post_ignores_if_modified_since",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_02.py",
+   "line": 68,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_02.py::test_unmatched_if_none_match_shadows_if_modified_since",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_02.py",
+   "line": 79,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_03.py::test_no_range_header_only_advertises_bytes",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_03.py",
+   "line": 24,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_03.py::test_bytes_0_4_cuts_ten_bytes_to_five",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_03.py",
+   "line": 37,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_03.py::test_apply_range_takes_only_the_request",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_03.py",
+   "line": 50,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"type object 'Response' has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_04.py::test_stop_past_the_end_is_clamped",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_04.py",
+   "line": 23,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_04.py::test_oversized_suffix_becomes_the_whole_body",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_04.py",
+   "line": 31,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_04.py::test_start_past_the_end_is_refused",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_04.py",
+   "line": 39,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_04.py::test_only_the_first_range_is_used",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_04.py",
+   "line": 51,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_04.py::test_at_range_level_only_the_oversized_suffix_is_new",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_04.py",
+   "line": 59,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError('assert None is not None')"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_04.py::test_suffix_on_empty_content_now_yields_a_zero_width_range",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_04.py",
+   "line": 76,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError('assert None is not None')"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_already_304_is_left_alone",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 70,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_only_get_is_cut[POST]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 74,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_only_get_is_cut[HEAD]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 74,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_other_unit_is_ignored",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 79,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_no_length_is_left_alone[None]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 83,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_no_length_is_left_alone[0]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 83,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_if_range_strong_etag_match_is_cut",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 88,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_if_range_etag_mismatch_is_left_alone[etag0]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 92,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_if_range_etag_mismatch_is_left_alone[etag1]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 92,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_if_range_etag_mismatch_is_left_alone[None]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 92,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_if_range_identical_date_is_cut",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 99,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_if_range_other_date_is_left_alone[last_modified0]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 107,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_if_range_other_date_is_left_alone[last_modified1]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 107,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_if_range_other_date_is_left_alone[None]",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 107,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'Response' object has no attribute 'apply_range'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_if_range_check_directly",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 118,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"'IfRange' object has no attribute 'check'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_send_file_not_modified_wins_over_range",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 129,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError('assert 206 == 304\\n + ...ed [206 Partial Content]>.status_code')"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_05.py::test_send_file_if_range_date_must_match_exactly",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_05.py",
+   "line": 142,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError('assert 206 == 200\\n + ...ed [206 Partial Content]>.status_code')"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_06.py::test_bytesio_alone_gets_octet_stream_and_its_size",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_06.py",
+   "line": 18,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "TypeError(\"Unable to detect the MIME t...instead of a file, or set 'mimetype'.\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_06.py::test_open_file_supplies_name_size_and_mtime",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_06.py",
+   "line": 28,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "TypeError(\"Unable to detect the MIME t...instead of a file, or set 'mimetype'.\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_06.py::test_position_is_reset_before_sending",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_06.py",
+   "line": 41,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError(\"assert b'st' == b'test...s' != b't'\\n  Use -v to get more diff\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_06.py::test_named_file_object_now_sets_x_sendfile",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_06.py",
+   "line": 52,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError(\"assert None == '/Users...-671537e0e5/tests/res/test.txt'>.name\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_06.py::test_equal_length_buffers_share_an_etag",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_06.py",
+   "line": 62,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "TypeError(\"Unable to detect the MIME t...instead of a file, or set 'mimetype'.\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_06.py::test_passed_etag_object_is_replaced_by_a_generated_one",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_06.py",
+   "line": 74,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "TypeError(\"Unable to detect the MIME t...instead of a file, or set 'mimetype'.\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_06.py::test_descriptor_backed_file_needs_a_download_name",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_06.py",
+   "line": 80,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "DID NOT RAISE TypeError"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_07.py::test_etag_is_mtime_and_size_with_no_path_part",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_07.py",
+   "line": 26,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError('assert \\'\"1700000000.0...0-4\"\\n  + \"1700000000.0-4-3656855419\"')"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_07.py::test_send_file_takes_the_new_route",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_07.py",
+   "line": 49,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AttributeError(\"type object 'Response' has no attribute 'apply_conditions'\")"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_07.py::test_no_date_header_is_added",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_07.py",
+   "line": 77,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError('assert \\'Date\\' not in... <Response streamed [200 OK]>.headers')"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_07.py::test_failed_if_match_raises_out_of_send_file",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_07.py",
+   "line": 85,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "DID NOT RAISE PreconditionFailed"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_07.py::test_new_etag_is_the_validator_clients_must_send",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_07.py",
+   "line": 93,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError('assert 412 == 200\\n + ...412 Precondition Failed]>.status_code')"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_07.py::test_old_three_part_etag_no_longer_revalidates",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_07.py",
+   "line": 103,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError('assert 304 == 200\\n + ...eamed [304 Not Modified]>.status_code')"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_07.py::test_caller_last_modified_feeds_the_etag",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_07.py",
+   "line": 113,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "raised": "AssertionError('assert \\'\"1700000000.0...0-4\"\\n  + \"1700000000.0-4-3615502162\"')"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_08.py::test_send_from_directory_with_str_arguments_serves_the_file",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_08.py",
+   "line": 19,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "returned": "None"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_08.py::test_send_file_with_str_path_serves_the_file",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_08.py",
+   "line": 34,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "returned": "None"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_08.py::test_send_from_directory_still_answers_304_to_if_modified_since",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_08.py",
+   "line": 44,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "returned": "None"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_08.py::test_environ_builder_headers_forms_build_the_same_environ",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_08.py",
+   "line": 61,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "returned": "None"
+  },
+  {
+   "fn": "test: tests/codestory/test_cs_werkzeug_pr3308_08.py::test_from_values_builds_the_same_request",
+   "file": "tests/codestory/test_cs_werkzeug_pr3308_08.py",
+   "line": 83,
+   "args": {},
+   "calls": [],
+   "lines": {},
+   "returned": "None"
+  }
+ ],
+ "lines": {},
+ "collection_errors": []
+}

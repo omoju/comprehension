@@ -1,0 +1,190 @@
+{
+ "provider": "claude-cli",
+ "model": "claude-fable-5-2",
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 21014,
+  "cache_read_input_tokens": 1164,
+  "cache_creation_input_tokens": 264888
+ },
+ "cost": 5.079016800000001,
+ "text": "# Chapter 4 \u00b7 Asking past the end: which clamp is actually new\n\n> **Before:** The base stops at the missing `apply_range` in all four tests. Reading base `Range._private_range_for_length` for length 10: `bytes=7-100` already came out as (7, 10), because `is_byte_range_valid` accepted it and `min(stop, length)` clamped it. `bytes=20-` was already rejected. A multi-range header already used only the first range. `bytes=-100` was the exception: start became -90, `is_byte_range_valid` said no, and the caller got a 416.\n\n> **After:** `bytes=7-100` gives Content-Range 'bytes 7-9/10' and length 3. `bytes=-100` gives 'bytes 0-9/10' and length 10: the suffix start is clamped with `max(0, start + length)`. `bytes=20-` makes `make_content_range(10)` return None and `RequestedRangeNotSatisfiable(10)` is raised. `bytes=0-4,5-9` gives 'bytes 0-4/10' and length 5; the second range is dropped.\n\n## What walks in\n\nThe response is the same ten-byte `Response(\"0123456789\", status=200)` as in chapter 3, and every request is a GET. What changes is the Range header. Each test builds a `Range` by hand, and the trace shows the header it becomes.\n\n| Test | `Range` built | Header in the trace |\n|---|---|---|\n| [`test_clamp_stop`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_range.py#L65-L68) | `[(7, 101)]` | `'bytes=7-100'` |\n| [`test_clamp_suffix`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_range.py#L71-L74) | `[(-100, None)]` | `'bytes=-100'` |\n| [`test_start_too_large`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_range.py#L77-L79) | `[(20, None)]` | `'bytes=20-'` |\n| [`test_only_first`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_range.py#L82-L85) | `[(0, 5), (5, 10)]` | `'bytes=0-4,5-9'` |\n\nA stored stop is exclusive, so [`to_header` writes one less](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L276). A `None` stop becomes [an open end or a bare negative number](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L273-L274).\n\nOn the base, all four tests end with `AttributeError(\"'Response' object has no attribute 'apply_range'\")`. As in chapter 3, the base column of this chapter is read from the base code, not observed in the run.\n\n## The one place the range meets the length\n\nAll four requests pass the guard at the top of `apply_range`. They arrive at [the line that asks the `Range` for a `ContentRange`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L750-L751), with a complete length of 10. That call ends in [`_private_range_for_length`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L160-L174), which the change rewrote. On the head it does three things, in this order:\n\n1. It takes [the first pair in `ranges`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L164) and ignores the rest.\n2. A negative start is a suffix, so it becomes [`max(0, start + length)`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L166-L167). A start [at or past the length](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L168-L169) returns `None`.\n3. A stop that is missing or past the length [becomes the length](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L171-L172).\n\n### `bytes=7-100`: the stop is pulled back\n\nThe pair is (7, 101). Seven is inside ten, and 101 is past it, so step 3 makes the stop 10.\n\nThe trace folds the calls inside `apply_range` for this test and shows what the test reads afterwards. The response prints as `<Response streamed [206 Partial Content]>`. Its `content_range` is `<ContentRange bytes 7-9/10>`, `to_header()` returns `'bytes 7-9/10'`, and `content_length` reads `3`. The 3 is [`stop - start`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L753-L756), which is 10 minus 7.\n\n### `bytes=-100`: the last hundred of ten\n\nThe pair is (-100, None). Step 2 computes -100 + 10 = -90 and lifts it to 0. Step 3 fills the stop with 10.\n\nThe response again prints as `206 Partial Content`. The trace returns `<ContentRange bytes 0-9/10>`, `'bytes 0-9/10'`, and a `content_length` of `10`. The client asked for more than exists and received the whole body, marked as partial content.\n\n### `bytes=20-`: nothing to clamp to\n\nThis is the one test whose inner calls the trace shows. They run in this order:\n\n- `accept_ranges` is set to `'bytes'`, and `status_code` reads `200`.\n- The request's range reads back as `<Range 'bytes=20-'>`, and `IfRange.__bool__` returns `False`. The guard is passed.\n- `Range.make_content_range(length=10)` returns `None`. Step 2 saw a start of 20 against a length of 10.\n- `RequestedRangeNotSatisfiable.__init__(length=10, units='bytes')` runs, and the test's `pytest.raises` passes.\n\nThe Accept-Ranges header was written before the exception. By the code, nothing else on the response was touched: the [`raise`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L750-L751) comes before any of the 206 assignments.\n\n### `bytes=0-4,5-9`: the second range never gets a look\n\nThe `Range` holds two pairs. Step 1 reads only `(0, 5)`. The trace returns `<ContentRange bytes 0-4/10>`, `'bytes 0-4/10'`, and a `content_length` of `5`, on a response printed as `206 Partial Content`. These are the same values `test_range` produced in chapter 3 for a single `bytes=0-4`. The method's docstring [says as much](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L721-L722).\n\n## The same four pairs through the base arithmetic\n\nThe base version of [`_private_range_for_length`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L138-L153) was shaped differently. It [filled a missing stop and shifted a negative start](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L144-L148) without a floor. It then [asked `is_byte_range_valid`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L150-L151), and finally returned [`start, min(stop, length)`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L153). Reading each pair through it for length 10 gives this:\n\n| Header | Head, from the trace | Base, from the code |\n|---|---|---|\n| `bytes=7-100` | 206, `'bytes 7-9/10'`, length 3 | (7, 10). The validity check passes, and `min(101, 10)` clamps. **Same.** |\n| `bytes=-100` | 206, `'bytes 0-9/10'`, length 10 | Start becomes -90, and [`0 <= start < length`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/http.py#L1474) is false, so `None`. **Different.** |\n| `bytes=20-` | `None`, then `RequestedRangeNotSatisfiable(length=10)` | Stop becomes 10, and [`start >= stop`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/http.py#L1472-L1473) rejects it, so `None`. **Same.** |\n| `bytes=0-4,5-9` | 206, `'bytes 0-4/10'`, length 5 | [`self.ranges[0]`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L142) is (0, 5). **Same.** |\n\nA `None` on the base ended the same way it does now: `_process_range_request` [raised `RequestedRangeNotSatisfiable`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L713-L716). So only one of the four changes outcome, by code reading: an oversized suffix was a 416 and is now a 206 carrying the full body.\n\nThe base's own tests agree on the stop clamp. A test this change deletes [sent `bytes=6-666` against eleven bytes](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_wrappers.py#L618-L627) through `make_conditional` and expected 206 with `bytes 6-10/11`. The base docstring also [already described the first-range rule](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L162-L167).\n\n> **For the reviewer:** Relative to the base commit, the only outcome that changes here is the oversized suffix: `bytes=-N` with N larger than the body was a 416 and is now a 206 with the whole body. The [changelog entries](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/CHANGES.rst#L127-L130) list the stop clamp and the first-range rule beside it, but by the base code both were already in place. The four tests fail on the base only because `apply_range` is missing, so they cannot tell these cases apart. The proof below separates them at the `Range` level.\n\n## What the rewrite dropped along the way\n\nThe head's `range.py` no longer imports `is_byte_range_valid`. [The base did](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L9), and [the head's import block](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L8-L10) is one line shorter. The base's calls to that function are not in the shown trace. It is not on the never-reached list either, so by inference one of the folded passing tests ran it on the base.\n\nThat function did two things the new arithmetic does not, by code reading.\n\n- **Length 0 with a suffix.** [`make_content_range`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L176-L200) with a length of 0 now gets start `max(0, \u2026) = 0` and stop 0, and returns a `ContentRange` of (0, 0). [`ContentRange.to_header`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L483) renders that as `bytes 0--1/0`. The base returned `None`. `apply_range` cannot reach this case, because [its guard exits on a zero length](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L742) first.\n- **Start at or after stop.** The base rejected it. The head has no such check. A header cannot produce that pair, because [`from_header` refuses it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L258-L259). A `Range` constructed by hand is taken at its word.\n\n> **For the reviewer:** Both gaps sit outside `apply_range`, on direct callers of `Range.make_content_range` and the deprecated methods built on it. No shipped test runs either one. The proof below pins the length-0 case as it stands on the head. Ask the author whether `make_content_range(0)` should return `None` for a suffix, as it did before.\n\n## What walks out\n\nChapter 3 asked what the client gets when it asks past the end. A stop of 100 is clamped to the end: `'bytes 7-9/10'`, three bytes. The last 100 bytes of a ten-byte body become the whole body: `'bytes 0-9/10'`, as a 206. Only a start at or past the end is refused, with `RequestedRangeNotSatisfiable` carrying the length 10. A second range in the header is dropped without comment.\n\nEvery range so far was applied or refused outright. When does `apply_range` see a Range header and quietly leave the full body alone?\n\n```python proof\nfrom __future__ import annotations\n\nimport pytest\n\nfrom werkzeug.datastructures.headers import Headers\nfrom werkzeug.datastructures.range import Range\nfrom werkzeug.exceptions import RequestedRangeNotSatisfiable\nfrom werkzeug.test import EnvironBuilder\nfrom werkzeug.wrappers.response import Response\n\n\ndef build(range_: Range, expect_header: str) -> tuple[Response, object]:\n    \"\"\"The same pair tests/test_apply_range.py builds: a GET with a Range\n    header, and a ten-byte 200 response.\"\"\"\n    headers = Headers()\n    headers[\"Range\"] = range_.to_header()\n    assert headers[\"Range\"] == expect_header\n    request = EnvironBuilder(method=\"GET\", headers=headers).get_request()\n    response = Response(\"0123456789\", status=200)\n    return response, request\n\n\ndef test_stop_past_the_end_is_clamped() -> None:\n    response, request = build(Range(\"bytes\", [(7, 101)]), \"bytes=7-100\")\n    response.apply_range(request)\n    assert response.status_code == 206\n    assert response.content_range.to_header() == \"bytes 7-9/10\"\n    assert response.content_length == 3\n\n\ndef test_oversized_suffix_becomes_the_whole_body() -> None:\n    response, request = build(Range(\"bytes\", [(-100, None)]), \"bytes=-100\")\n    response.apply_range(request)\n    assert response.status_code == 206\n    assert response.content_range.to_header() == \"bytes 0-9/10\"\n    assert response.content_length == 10\n\n\ndef test_start_past_the_end_is_refused() -> None:\n    response, request = build(Range(\"bytes\", [(20, None)]), \"bytes=20-\")\n\n    with pytest.raises(RequestedRangeNotSatisfiable) as exc_info:\n        response.apply_range(request)\n\n    assert exc_info.value.length == 10\n    # The header was advertised before the raise; nothing else was applied.\n    assert response.accept_ranges == \"bytes\"\n    assert response.status_code == 200\n\n\ndef test_only_the_first_range_is_used() -> None:\n    response, request = build(Range(\"bytes\", [(0, 5), (5, 10)]), \"bytes=0-4,5-9\")\n    response.apply_range(request)\n    assert response.status_code == 206\n    assert response.content_range.to_header() == \"bytes 0-4/10\"\n    assert response.content_length == 5\n\n\ndef test_at_range_level_only_the_oversized_suffix_is_new() -> None:\n    # By the base code these three already hold before the change.\n    stop = Range(\"bytes\", [(7, 101)]).make_content_range(10)\n    assert stop is not None\n    assert stop.to_header() == \"bytes 7-9/10\"\n    assert Range(\"bytes\", [(20, None)]).make_content_range(10) is None\n    first = Range(\"bytes\", [(0, 5), (5, 10)]).make_content_range(10)\n    assert first is not None\n    assert first.to_header() == \"bytes 0-4/10\"\n\n    # This one returned None on the base (start -90 failed the validity check).\n    suffix = Range(\"bytes\", [(-100, None)]).make_content_range(10)\n    assert suffix is not None\n    assert (suffix.start, suffix.stop, suffix.length) == (0, 10, 10)\n    assert suffix.to_header() == \"bytes 0-9/10\"\n\n\ndef test_suffix_on_empty_content_now_yields_a_zero_width_range() -> None:\n    # Pins the head as it stands: the base returned None here.\n    empty = Range(\"bytes\", [(-5, None)]).make_content_range(0)\n    assert empty is not None\n    assert (empty.start, empty.stop, empty.length) == (0, 0, 0)\n    assert empty.to_header() == \"bytes 0--1/0\"\n```",
+ "raw": {
+  "duration_api_ms": 191598,
+  "stop_reason": "end_turn",
+  "session_id": "49ecedbd-168b-4c04-9a62-37292e017759",
+  "total_cost_usd": 5.079016800000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 264888,
+   "cache_read_input_tokens": 1164,
+   "output_tokens": 21014,
+   "output_tokens_details": {
+    "thinking_tokens": 14341
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 264888,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 21014,
+     "cache_read_input_tokens": 1164,
+     "cache_creation_input_tokens": 264888,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 264888
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-fable-5-2": {
+    "inputTokens": 2,
+    "outputTokens": 21014,
+    "cacheReadInputTokens": 1164,
+    "cacheCreationInputTokens": 264888,
+    "webSearchRequests": 0,
+    "costUSD": 5.079016800000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 14341,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 264888,
+    "canonicalModel": "claude-fable-5-2",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# Chapter 4 \u00b7 Asking past the end: which clamp is actually new\n\n> **Before:** The base stops at the missing `apply_range` in all four tests. Reading base `Range._private_range_for_length` for length 10: `bytes=7-100` already came out as (7, 10), because `is_byte_range_valid` accepted it and `min(stop, length)` clamped it. `bytes=20-` was already rejected. A multi-range header already used only the first range. `bytes=-100` was the exception: start became -90, `is_byte_range_valid` said no, and the caller got a 416.\n\n> **After:** `bytes=7-100` gives Content-Range 'bytes 7-9/10' and length 3. `bytes=-100` gives 'bytes 0-9/10' and length 10: the suffix start is clamped with `max(0, start + length)`. `bytes=20-` makes `make_content_range(10)` return None and `RequestedRangeNotSatisfiable(10)` is raised. `bytes=0-4,5-9` gives 'bytes 0-4/10' and length 5; the second range is dropped.\n\n## What walks in\n\nThe response is the same ten-byte `Response(\"0123456789\", status=200)` as in chapter 3, and every request is a GET. What changes is the Range header. Each test builds a `Range` by hand, and the trace shows the header it becomes.\n\n| Test | `Range` built | Header in the trace |\n|---|---|---|\n| [`test_clamp_stop`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_range.py#L65-L68) | `[(7, 101)]` | `'bytes=7-100'` |\n| [`test_clamp_suffix`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_range.py#L71-L74) | `[(-100, None)]` | `'bytes=-100'` |\n| [`test_start_too_large`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_range.py#L77-L79) | `[(20, None)]` | `'bytes=20-'` |\n| [`test_only_first`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/tests/test_apply_range.py#L82-L85) | `[(0, 5), (5, 10)]` | `'bytes=0-4,5-9'` |\n\nA stored stop is exclusive, so [`to_header` writes one less](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L276). A `None` stop becomes [an open end or a bare negative number](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L273-L274).\n\nOn the base, all four tests end with `AttributeError(\"'Response' object has no attribute 'apply_range'\")`. As in chapter 3, the base column of this chapter is read from the base code, not observed in the run.\n\n## The one place the range meets the length\n\nAll four requests pass the guard at the top of `apply_range`. They arrive at [the line that asks the `Range` for a `ContentRange`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L750-L751), with a complete length of 10. That call ends in [`_private_range_for_length`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L160-L174), which the change rewrote. On the head it does three things, in this order:\n\n1. It takes [the first pair in `ranges`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L164) and ignores the rest.\n2. A negative start is a suffix, so it becomes [`max(0, start + length)`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L166-L167). A start [at or past the length](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L168-L169) returns `None`.\n3. A stop that is missing or past the length [becomes the length](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L171-L172).\n\n### `bytes=7-100`: the stop is pulled back\n\nThe pair is (7, 101). Seven is inside ten, and 101 is past it, so step 3 makes the stop 10.\n\nThe trace folds the calls inside `apply_range` for this test and shows what the test reads afterwards. The response prints as `<Response streamed [206 Partial Content]>`. Its `content_range` is `<ContentRange bytes 7-9/10>`, `to_header()` returns `'bytes 7-9/10'`, and `content_length` reads `3`. The 3 is [`stop - start`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L753-L756), which is 10 minus 7.\n\n### `bytes=-100`: the last hundred of ten\n\nThe pair is (-100, None). Step 2 computes -100 + 10 = -90 and lifts it to 0. Step 3 fills the stop with 10.\n\nThe response again prints as `206 Partial Content`. The trace returns `<ContentRange bytes 0-9/10>`, `'bytes 0-9/10'`, and a `content_length` of `10`. The client asked for more than exists and received the whole body, marked as partial content.\n\n### `bytes=20-`: nothing to clamp to\n\nThis is the one test whose inner calls the trace shows. They run in this order:\n\n- `accept_ranges` is set to `'bytes'`, and `status_code` reads `200`.\n- The request's range reads back as `<Range 'bytes=20-'>`, and `IfRange.__bool__` returns `False`. The guard is passed.\n- `Range.make_content_range(length=10)` returns `None`. Step 2 saw a start of 20 against a length of 10.\n- `RequestedRangeNotSatisfiable.__init__(length=10, units='bytes')` runs, and the test's `pytest.raises` passes.\n\nThe Accept-Ranges header was written before the exception. By the code, nothing else on the response was touched: the [`raise`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L750-L751) comes before any of the 206 assignments.\n\n### `bytes=0-4,5-9`: the second range never gets a look\n\nThe `Range` holds two pairs. Step 1 reads only `(0, 5)`. The trace returns `<ContentRange bytes 0-4/10>`, `'bytes 0-4/10'`, and a `content_length` of `5`, on a response printed as `206 Partial Content`. These are the same values `test_range` produced in chapter 3 for a single `bytes=0-4`. The method's docstring [says as much](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L721-L722).\n\n## The same four pairs through the base arithmetic\n\nThe base version of [`_private_range_for_length`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L138-L153) was shaped differently. It [filled a missing stop and shifted a negative start](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L144-L148) without a floor. It then [asked `is_byte_range_valid`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L150-L151), and finally returned [`start, min(stop, length)`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L153). Reading each pair through it for length 10 gives this:\n\n| Header | Head, from the trace | Base, from the code |\n|---|---|---|\n| `bytes=7-100` | 206, `'bytes 7-9/10'`, length 3 | (7, 10). The validity check passes, and `min(101, 10)` clamps. **Same.** |\n| `bytes=-100` | 206, `'bytes 0-9/10'`, length 10 | Start becomes -90, and [`0 <= start < length`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/http.py#L1474) is false, so `None`. **Different.** |\n| `bytes=20-` | `None`, then `RequestedRangeNotSatisfiable(length=10)` | Stop becomes 10, and [`start >= stop`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/http.py#L1472-L1473) rejects it, so `None`. **Same.** |\n| `bytes=0-4,5-9` | 206, `'bytes 0-4/10'`, length 5 | [`self.ranges[0]`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L142) is (0, 5). **Same.** |\n\nA `None` on the base ended the same way it does now: `_process_range_request` [raised `RequestedRangeNotSatisfiable`](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/wrappers/response.py#L713-L716). So only one of the four changes outcome, by code reading: an oversized suffix was a 416 and is now a 206 carrying the full body.\n\nThe base's own tests agree on the stop clamp. A test this change deletes [sent `bytes=6-666` against eleven bytes](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/tests/test_wrappers.py#L618-L627) through `make_conditional` and expected 206 with `bytes 6-10/11`. The base docstring also [already described the first-range rule](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L162-L167).\n\n> **For the reviewer:** Relative to the base commit, the only outcome that changes here is the oversized suffix: `bytes=-N` with N larger than the body was a 416 and is now a 206 with the whole body. The [changelog entries](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/CHANGES.rst#L127-L130) list the stop clamp and the first-range rule beside it, but by the base code both were already in place. The four tests fail on the base only because `apply_range` is missing, so they cannot tell these cases apart. The proof below separates them at the `Range` level.\n\n## What the rewrite dropped along the way\n\nThe head's `range.py` no longer imports `is_byte_range_valid`. [The base did](https://github.com/pallets/werkzeug/blob/671537e0e5c7dcec4ac61ffc755dbd8936cefcfb/src/werkzeug/datastructures/range.py#L9), and [the head's import block](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L8-L10) is one line shorter. The base's calls to that function are not in the shown trace. It is not on the never-reached list either, so by inference one of the folded passing tests ran it on the base.\n\nThat function did two things the new arithmetic does not, by code reading.\n\n- **Length 0 with a suffix.** [`make_content_range`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L176-L200) with a length of 0 now gets start `max(0, \u2026) = 0` and stop 0, and returns a `ContentRange` of (0, 0). [`ContentRange.to_header`](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L483) renders that as `bytes 0--1/0`. The base returned `None`. `apply_range` cannot reach this case, because [its guard exits on a zero length](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/wrappers/response.py#L742) first.\n- **Start at or after stop.** The base rejected it. The head has no such check. A header cannot produce that pair, because [`from_header` refuses it](https://github.com/pallets/werkzeug/blob/6b4134a972fd3a4a57928d50c5ff7e1a37bc9c75/src/werkzeug/datastructures/range.py#L258-L259). A `Range` constructed by hand is taken at its word.\n\n> **For the reviewer:** Both gaps sit outside `apply_range`, on direct callers of `Range.make_content_range` and the deprecated methods built on it. No shipped test runs either one. The proof below pins the length-0 case as it stands on the head. Ask the author whether `make_content_range(0)` should return `None` for a suffix, as it did before.\n\n## What walks out\n\nChapter 3 asked what the client gets when it asks past the end. A stop of 100 is clamped to the end: `'bytes 7-9/10'`, three bytes. The last 100 bytes of a ten-byte body become the whole body: `'bytes 0-9/10'`, as a 206. Only a start at or past the end is refused, with `RequestedRangeNotSatisfiable` carrying the length 10. A second range in the header is dropped without comment.\n\nEvery range so far was applied or refused outright. When does `apply_range` see a Range header and quietly leave the full body alone?\n\n```python proof\nfrom __future__ import annotations\n\nimport pytest\n\nfrom werkzeug.datastructures.headers import Headers\nfrom werkzeug.datastructures.range import Range\nfrom werkzeug.exceptions import RequestedRangeNotSatisfiable\nfrom werkzeug.test import EnvironBuilder\nfrom werkzeug.wrappers.response import Response\n\n\ndef build(range_: Range, expect_header: str) -> tuple[Response, object]:\n    \"\"\"The same pair tests/test_apply_range.py builds: a GET with a Range\n    header, and a ten-byte 200 response.\"\"\"\n    headers = Headers()\n    headers[\"Range\"] = range_.to_header()\n    assert headers[\"Range\"] == expect_header\n    request = EnvironBuilder(method=\"GET\", headers=headers).get_request()\n    response = Response(\"0123456789\", status=200)\n    return response, request\n\n\ndef test_stop_past_the_end_is_clamped() -> None:\n    response, request = build(Range(\"bytes\", [(7, 101)]), \"bytes=7-100\")\n    response.apply_range(request)\n    assert response.status_code == 206\n    assert response.content_range.to_header() == \"bytes 7-9/10\"\n    assert response.content_length == 3\n\n\ndef test_oversized_suffix_becomes_the_whole_body() -> None:\n    response, request = build(Range(\"bytes\", [(-100, None)]), \"bytes=-100\")\n    response.apply_range(request)\n    assert response.status_code == 206\n    assert response.content_range.to_header() == \"bytes 0-9/10\"\n    assert response.content_length == 10\n\n\ndef test_start_past_the_end_is_refused() -> None:\n    response, request = build(Range(\"bytes\", [(20, None)]), \"bytes=20-\")\n\n    with pytest.raises(RequestedRangeNotSatisfiable) as exc_info:\n        response.apply_range(request)\n\n    assert exc_info.value.length == 10\n    # The header was advertised before the raise; nothing else was applied.\n    assert response.accept_ranges == \"bytes\"\n    assert response.status_code == 200\n\n\ndef test_only_the_first_range_is_used() -> None:\n    response, request = build(Range(\"bytes\", [(0, 5), (5, 10)]), \"bytes=0-4,5-9\")\n    response.apply_range(request)\n    assert response.status_code == 206\n    assert response.content_range.to_header() == \"bytes 0-4/10\"\n    assert response.content_length == 5\n\n\ndef test_at_range_level_only_the_oversized_suffix_is_new() -> None:\n    # By the base code these three already hold before the change.\n    stop = Range(\"bytes\", [(7, 101)]).make_content_range(10)\n    assert stop is not None\n    assert stop.to_header() == \"bytes 7-9/10\"\n    assert Range(\"bytes\", [(20, None)]).make_content_range(10) is None\n    first = Range(\"bytes\", [(0, 5), (5, 10)]).make_content_range(10)\n    assert first is not None\n    assert first.to_header() == \"bytes 0-4/10\"\n\n    # This one returned None on the base (start -90 failed the validity check).\n    suffix = Range(\"bytes\", [(-100, None)]).make_content_range(10)\n    assert suffix is not None\n    assert (suffix.start, suffix.stop, suffix.length) == (0, 10, 10)\n    assert suffix.to_header() == \"bytes 0-9/10\"\n\n\ndef test_suffix_on_empty_content_now_yields_a_zero_width_range() -> None:\n    # Pins the head as it stands: the base returned None here.\n    empty = Range(\"bytes\", [(-5, None)]).make_content_range(0)\n    assert empty is not None\n    assert (empty.start, empty.stop, empty.length) == (0, 0, 0)\n    assert empty.to_header() == \"bytes 0--1/0\"\n```",
+  "ttft_ms": 132955,
+  "type": "result",
+  "duration_ms": 191786,
+  "uuid": "594d7afb-aadd-4ad4-836b-4804586a786e",
+  "ttft_stream_ms": 1472,
+  "time_to_request_ms": 186,
+  "time_to_request_phases_ms": {
+   "other": 0,
+   "system_prompt": 0,
+   "resume_other": 0,
+   "process_user_input": 3,
+   "input_attachments": 12,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 0,
+   "init_message": 0,
+   "init_frame_send": 1,
+   "engine_pickup": 0,
+   "loop_entry": 17,
+   "message_prep": 1,
+   "model_config_wait": 0,
+   "autocompact": 0,
+   "request_announcements": 6,
+   "query_setup": 0,
+   "model_gates": 139,
+   "tool_schema_build": 1,
+   "message_normalization": 3,
+   "client_creation": 0,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 2,
+  "time_to_request_cpu_ms": 69,
+  "time_to_request_major_faults": 1,
+  "input_attachments_detail": {
+   "slowest_producer": "at_mentioned_files",
+   "slowest_producer_ms": 10,
+   "cpu_ms": 20,
+   "major_faults": 1,
+   "setup_ms": 0,
+   "prompt_producers_ms": 10,
+   "ambient_start_ms": 0,
+   "ambient_wait_ms": 0,
+   "render_ms": 0,
+   "producers": 46,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 1,
+   "placement_ms": 0,
+   "render_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 0,
+   "new_schemas": 0
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 3,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 8,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 0,
+   "cache_break_record_ms": 0,
+   "plans_ms": 1,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1472,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-09T04:04:49.764Z"
+ }
+}

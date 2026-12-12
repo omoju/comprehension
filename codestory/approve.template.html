@@ -322,7 +322,7 @@ function hello() {
     $("h1", {}, "The guide on this page is Claude"),
     $("p", { class: "lead" }, "It answers live, and every sentence it writes is marked with what it rests on."),
     $("div", { class: "sheet hello" },
-      $("p", {}, state.live ? `The guide is live${model}. At every stop you can ask it a question, and it answers from this change's run, spec and code.`
+      $("p", {}, state.live ? `The guide wrote what is on this page in advance${model}. It is also live${state.liveModel ? ` (${state.liveModel})` : ""}: at every stop you can ask it a question, and it answers from this change's run, spec and code.`
         : state.live === false ? `The guide wrote what is on this page in advance${model}. Live questions are off on this copy.` : `Checking whether the guide is live${model}…`),
       $("p", { class: "label" }, "How to read it"),
       $("ul", { class: "legend" }, how.map(([g, says]) => $("li", {}, $("span", { class: "ground " + g }, GROUND[g]), " ", says))),
@@ -676,7 +676,13 @@ document.addEventListener("keydown", e => {
 });
 draw();
 // approve_serve.py marks the page it serves; a page opened any other way has no live guide.
-if (G) { state.live = !!ASK || !!document.querySelector('meta[name="guide-live"]'); draw(true); }
+if (G) {
+  // A hosted page asks its guide whether it is there, and which model answers; a local one is told by its server.
+  state.live = ASK ? null : !!document.querySelector('meta[name="guide-live"]');
+  draw(true);
+  fetch(ASK || "ask").then(r => r.ok ? r.json() : null).then(j => { state.live = !!(j && j.live); state.liveModel = j && j.model; })
+    .catch(() => { if (ASK) state.live = false; }).finally(() => draw(true));
+}
 </script>
 </body>
 </html>
