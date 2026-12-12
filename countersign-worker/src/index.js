@@ -15,7 +15,9 @@ const STORY = /^[a-z0-9][a-z0-9-]{0,80}$/;
 
 function reply(env, origin, status, body) {
   const allowed = origin && origin === env.ALLOWED_ORIGIN;
-  return new Response(JSON.stringify(body), {
+  // A 204 (the answer to a browser's permission request before a POST) must carry no body: a Response built
+  // with one throws, and the browser then refuses every question.
+  return new Response(status === 204 ? null : JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",

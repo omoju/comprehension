@@ -128,6 +128,18 @@ Found while rebuilding the Werkzeug page for hosting (Sat 12 Dec 2026, 12:32): t
 - **Fixed:** the page now asks the server whether the guide is there and which model answers, and says both: which model wrote the page's guide in advance, and which answers live. If the server does not answer, it says live questions are off.
 - **Checked by:** opening the rebuilt page from a local address, which the hosted server refuses; the page said live questions are off. **Not yet checked** on the hosted address.
 
+## 14. The first test of the hosted page: everything worked but the one thing that needs the server
+
+After the pull request was merged and the site published (Sat 12 Dec 2026, 12:48), the hosted page was opened in a browser.
+
+- **Worked:** the page loads with no errors, all 32 screens; the story and the guide's public file are served; the page asks the server whether the guide is live and is told yes, with the model's name.
+- **Did not work:** asking the guide a question. The browser refused to send it.
+- **Cause:** before a question is sent, a browser first asks the server for permission. The server answered that request with an empty reply that it built wrongly, so the server failed and the browser got no permission. Checked by sending the same permission request by hand: the server returned an error.
+- **Why it was not caught:** the server's five tests covered questions, refusals and who may ask. None sent the permission request. The local server never needs one, because page and server share an address there. So the fault could only show on the hosted address, and that had not been tested until the page was published.
+- **Fixed in the code**, with a sixth test that fails without the fix and passes with it.
+- **Deployed by Omoju and tested again, Sat 12 Dec 2026, 12:51.** The permission request now gets its answer. A question typed at the first stop on the hosted page ("Which line passes the conditional argument to send_file, and what value does it get by default?") came back in under half a minute, in four sentences, each marked: one Read, two Told, one Does not know. The guide said the page does not give the exact line, gave the range of lines it had read, repeated what the page's note says about the default, and said that no run confirms it. No errors in the browser.
+- **What it shows:** "built, not tested" was the honest label for the hosted guide in the pre-registration, and it mattered. No model was called by the failed attempt and nothing was spent.
+
 ---
 
 ## Still to add as they happen
