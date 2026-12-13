@@ -81,9 +81,14 @@ data through both versions, for a reviewer: what the change makes true, what it 
 
 Each chapter's proof is a whole test file in the repository's own runner, and it is run on both sides: a chapter
 that claims a difference must pass after the change and fail before it, so a proof can't merely restate the code.
-TypeScript and JavaScript packages tested with Japa (AdonisJS) or Vitest (Vite, Vue) so far. An example from a
+TypeScript and JavaScript packages tested with Japa (AdonisJS) or Vitest (Vite, Vue), and Python packages tested with pytest, so far. An example from a
 public repository: [`stories/ufo-pr313/`](stories/ufo-pr313/) (unjs/ufo, "prevent false prefix matches").
 Pipeline: [`codestory/README.md`](codestory/README.md#a-change-instead-of-a-repository).
+
+### Countersign: the page for the person asked to approve a change
+
+Built on a change story: what was asked, set against what the traced run shows, with a guide whose every sentence is
+marked with what it rests on. What it is, where to see it and how to run it: [`COUNTERSIGN.md`](COUNTERSIGN.md).
 
 ### Is it better than generated documentation?
 

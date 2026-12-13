@@ -11,9 +11,10 @@ happened on the pull request. Asks the model once for:
                 why it matters, where to look, what could go wrong, what is the person's to decide
     questions   what to ask the person at the end, each with its answer on the page
 
-Every sentence is {text, ground, cite}. The ground is one of five:
+Every sentence is {text, ground, cite}. The ground is one of six:
 
     run       shown by the traced run       cite: a test whose run is on that stop's screen
+    count     counted from the run          cite: a number this page computed, which the sentence must state
     read      read in the spec or the code  cite: a line of the spec, or a file and lines that exist after the change
     told      said by someone, unchecked    cite: the pull request description, a review, the checks, a note on the page
     guess     the model's own inference     no cite

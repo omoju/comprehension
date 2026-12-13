@@ -52,10 +52,10 @@ With the Python runner and more than one test file, each file's tests were count
 | pallets/werkzeug pull request 3308 | 710 | 278 |
 | An earlier private story | 63 | 52 |
 
-- **Fixed** with one line in `codestory/diff.py` (clear the file before each test file's run). After the fix this change traces as 47 tests, 47 distinct. The fix is not committed.
+- **Fixed** with one line in `codestory/diff.py` (clear the file before each test file's run). After the fix this change traces as 47 tests, 47 distinct. The fix was committed later, in `d94cb2d`.
 - **What it touched on the Werkzeug page:** the count of tests in the change (710 shown, 278 true) and the count of tests the change did not move (493 shown, 227 true). Each test's row was shown once, so the rows were not affected.
 - **What it touched in experiment 3:** the text given to the Countersign groups of readers carried the inflated counts. Not rebuilt; recorded here.
-- **What it did not touch:** the number appears nowhere in the proposal, the prediction, or the pre-registration. Checked by search.
+- **What it did not touch:** the number appears nowhere in the pre-registration. Checked by search.
 - **Why it matters:** three days of use on other people's code did not show this. The first run on a change whose test count the author knew by heart did.
 
 ## 6. Two tests show as passing before the change, on a file that did not exist before
@@ -132,7 +132,7 @@ Found while rebuilding the Werkzeug page for hosting (Sat 12 Dec 2026, 12:32): t
 
 After the pull request was merged and the site published (Sat 12 Dec 2026, 12:48), the hosted page was opened in a browser.
 
-- **Worked:** the page loads with no errors, all 32 screens; the story and the guide's public file are served; the page asks the server whether the guide is live and is told yes, with the model's name.
+- **Worked:** the page loads with no errors, all 32 screens (the 28 stops, plus the start, the guide, where to look, and the decision); the story and the guide's public file are served; the page asks the server whether the guide is live and is told yes, with the model's name.
 - **Did not work:** asking the guide a question. The browser refused to send it.
 - **Cause:** before a question is sent, a browser first asks the server for permission. The server answered that request with an empty reply that it built wrongly, so the server failed and the browser got no permission. Checked by sending the same permission request by hand: the server returned an error.
 - **Why it was not caught:** the server's five tests covered questions, refusals and who may ask. None sent the permission request. The local server never needs one, because page and server share an address there. So the fault could only show on the hosted address, and that had not been tested until the page was published.
