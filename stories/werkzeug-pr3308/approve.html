@@ -218,7 +218,8 @@ const stops = [...D.rows.map(r => ({ id: r.id, name: r.says, draw: () => row(r) 
   ...(D.unrun.length ? [{ id: "unrun", name: "Changed, and reached by no run", draw: unrun }] : [])].sort((a, b) => kindOf(a.id) - kindOf(b.id) || place(a.id) - place(b.id));
 const QUIZ = (G ? G.questions : []).map(q => ({ ...q, options: [q.answer, ...q.wrong].map(o => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map(o => o[1]) }));
 
-const screens = [...(G ? [{ id: "hello", name: "The guide", draw: hello }] : []), { id: "start", name: "Start", draw: start }, { id: "map", name: "Where to look", draw: map },
+// The page opens on why the person is here. What the guide is, and how to read it, comes second.
+const screens = [{ id: "start", name: "Start", draw: start }, ...(G ? [{ id: "hello", name: "The guide", draw: hello }] : []), { id: "map", name: "Where to look", draw: map },
   ...stops, { id: "decide", name: "Your decision", draw: decide }];
 const go = i => { state.i = Math.max(0, Math.min(screens.length - 1, i)); state.seen.add(state.i); draw(); };
 const goTo = id => go(screens.findIndex(s => s.id === id));
@@ -311,7 +312,7 @@ function askBox(id) {
       $("button", { disabled: !!state.asking[id], onclick: send }, state.asking[id] ? "Asking…" : "Ask the guide")));
 }
 
-// The first screen: what the guide is, in what state, and how to read it. Nothing here is a sign-in.
+// The second screen, after why the person is here: what the guide is, in what state, and how to read it. Nothing here is a sign-in.
 function hello() {
   const model = G.meta && G.meta.model ? ` (${G.meta.model})` : "";
   const how = [["run", "the traced run shows it. Click it to see the run."], ["count", "this page counted it from the run. No model produced the number."],
@@ -327,7 +328,7 @@ function hello() {
       $("p", { class: "label" }, "How to read it"),
       $("ul", { class: "legend" }, how.map(([g, says]) => $("li", {}, $("span", { class: "ground " + g }, GROUND[g]), " ", says))),
       $("p", { class: "muted", style: "margin:10px 0 0" }, "A sentence that claims a source which does not check out is shown as Guessed. The guide sets the order you see things in. It cannot remove anything, and the decision is yours.")),
-    $("p", {}, $("button", { class: "primary begin", onclick: () => go(1) }, "Begin")),
+    $("p", {}, $("button", { class: "primary begin", onclick: () => goTo("map") }, "Begin")),
     $("p", { class: "muted small" }, "An independent prototype. It is not an Anthropic product.")];
 }
 
@@ -342,7 +343,7 @@ function start() {
     $("div", { class: "sheet quote" }, D.spec.asked),
     $("p", { class: "muted" }, "From ", source, `, ${D.spec.source.kind}.`),
     G ? [$("p", { class: "label" }, "How this got here"), $("div", { class: "sheet guide plain" }, $("p", {}, G.arrival.map(s => said(s, null))),
-      $("p", { class: "muted", style: "margin:8px 0 0" }, G.meta && G.meta.model ? `Written by the guide (${G.meta.model}). Each sentence is marked with what it rests on.` : "Each sentence is marked with what it rests on."))] : null,
+      $("p", { class: "muted", style: "margin:8px 0 0" }, G.meta && G.meta.model ? `Written by the guide (${G.meta.model}). Each sentence is marked with what it rests on. The next screen says how to read the marks.` : "Each sentence is marked with what it rests on. The next screen says how to read the marks."))] : null,
     $("p", { class: "label" }, "What you will go through"),
     $("div", { class: "counts" },
       $("div", { class: "count" }, $("b", {}, String(asked.length)), $("span", {}, "things the spec asks for")),
