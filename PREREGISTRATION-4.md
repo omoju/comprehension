@@ -117,4 +117,6 @@ Not known in advance. From cycle 3: about 10 cents a decision and about $1.10 a 
 
 ## 12. Deviations
 
-None. Changes after this file is committed go here, dated, never in place.
+Changes after this file is committed go here, dated, never in place.
+
+1. **13 December 2026, corrections of fact. No rule, number or case is changed.** (a) Sections 2 and 9 date two of Omoju's statements to 12 December 2026. Both were made late on 11 December 2026. (b) Section 8 says the score runs from 100 to 0. It can also be negative, down to -100, for a group that withholds more often on the repaired versions than on the faulty ones. The decision rule is unaffected: it compares the two groups' scores, whatever their sign.
