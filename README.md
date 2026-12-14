@@ -4,104 +4,67 @@ Prototypes for the future of code comprehension. Premise: more and more code is 
 nobody, and reading code you didn't write doesn't scale. Comprehension has to become something you can check,
 not something you take on trust.
 
+## What is here
+
+Two projects. The second is built on the first.
+
+| Project | What it is | See it | Read more |
+|---|---|---|---|
+| **Countersign** | The page for the person asked to approve a change: what was asked, set against what a traced run shows | [A real pull request, with a live guide](https://omojumiller.com/comprehension/stories/werkzeug-pr3308/approve.html) | [`COUNTERSIGN.md`](COUNTERSIGN.md) |
+| **CodeStories** | A repository, or a change to one, explained as a story that follows its data through one real run | [Ten stories](https://omojumiller.com/comprehension/stories/) | [`CODESTORIES.md`](CODESTORIES.md) |
+
+Both are built as experiments: a hypothesis and a ship-or-kill rule committed before any result. The record of every
+cycle, including the ones that went wrong, is [`EXPERIMENTS.md`](EXPERIMENTS.md).
+
+## Countersign
+
+More and more changes are written by agents, pass every check, and are sent to a person because a policy says a person
+has to stand behind them. Countersign is the page for that person.
+
+- **What was asked, against what ran.** A spec, one line at a time, is set against a traced run of the change's tests
+  before and after the change. Each line shows the runs behind it, or shows that nothing ran it. No model computes
+  these rows.
+- **A guide that cannot hide anything.** A model writes a guide that orders what to look at first. It cannot remove
+  anything from the page, and the decision stays with the person.
+- **Every sentence says what it rests on.** Shown by the run, counted from the run, read in the spec or the code, told
+  by someone, guessed, or not known. Code checks each mark: a written sentence whose source does not hold never reaches the page, and a live
+  answer whose source does not hold is shown as a guess.
+- **You can ask it.** At every stop the guide answers questions live, under the same marks.
+
+**See it:** [the approval page for pallets/werkzeug pull request 3308](https://omojumiller.com/comprehension/stories/werkzeug-pr3308/approve.html),
+and [the full change story behind it](https://omojumiller.com/comprehension/stories/werkzeug-pr3308/story.html). The
+example was not chosen to be clean: the change was merged, its tests pass, and it leaves out one thing its issue asked
+for, which the page marks as run by nothing.
+
+**Run it, how it is put together, what is tested, and what it cost:** [`COUNTERSIGN.md`](COUNTERSIGN.md).
+
+**Whether it works is not yet known.** Its first test was ruled void and a second is committed and not yet run:
+[`EXPERIMENTS.md`](EXPERIMENTS.md), [`PREREGISTRATION-4.md`](PREREGISTRATION-4.md).
+
+Countersign stands on a CodeStories change story.
+
 ## CodeStories
 
-A repository explained as a story that follows its data through one real run of its intended use.
-
-**Read one first:** [`stories/index.html`](stories/index.html) lists the ten. Each reading page has three panes: the
-control-flow chart of the run, the story, and the code it cites, side by side (on a window about 1,360px wide; narrower
-screens open the code as a sheet). The pages are static files; with GitHub Pages enabled for this repository
-(Settings → Pages → Source: GitHub Actions) they are served at [https://omojumiller.com/comprehension/stories/](https://omojumiller.com/comprehension/stories/).
+Reading code you did not write does not scale. CodeStories explains a repository, or a change to one, as a story that
+follows its data through one real run of its intended use.
 
 - **The plot is a run.** A model writes the intended-use scenario; a tracer records every call into the repository
   with its arguments and return values. Chapters are spans of that trace.
-- **Every claim links to the lines**, as a permalink at a pinned commit. A checker verifies that the lines exist
-  and haven't changed; if the code moves on, the story fails like a test and points at the passage.
-- **Every chapter has an executable proof** (`proofs/NN.py`) that replays the run up to that point and asserts the
-  values the story shows. Proofs that can't fail are rejected.
-- **Checks before generation.** Each model stage has a deterministic check; what fails goes back to the model with
-  the verdict, at most twice. A model judge (Jev) is used only for what code can't decide, is tested on planted
-  lies before it is trusted, and is reported rather than acted on.
-- **The reader is chosen per run** (`codestory/readers/`): the owner, the maintainer, the user. The reader decides
-  where the story slows down.
+- **Every claim links to the lines,** as a permalink at a pinned commit. If the code moves on, the story fails like a
+  test and points at the passage.
+- **Every chapter has a proof that runs.** It replays the run up to that point and asserts the values the story shows.
+  Proofs that cannot fail are rejected.
+- **A repository or a change.** For a pull request, the change's own tests are run before and after it, and the story
+  follows the same data through both versions. This is what Countersign is built on.
 
-Pipeline and data flow: [`codestory/README.md`](codestory/README.md). Running log and current state:
-[`NOTES.md`](NOTES.md).
+**See it:** [ten stories of Python libraries](https://omojumiller.com/comprehension/stories/), each with the chart of
+the run, the story, and the code it cites side by side.
 
-### Make a story of your own repository
+**Make a story of your own repository, the stages, and what it cannot do yet:** [`CODESTORIES.md`](CODESTORIES.md).
 
-Python 3.13 and [`uv`](https://docs.astral.sh/uv/) on the path; a model: an Anthropic API key, or your Claude or
-ChatGPT login (through the `claude` or `codex` CLI), or a deployment on Azure AI Foundry (see `.env.example`). Then:
-
-```bash
-git clone https://github.com/omoju/comprehension.git && cd comprehension
-uv venv .venv --python 3.13 && uv pip install --python .venv/bin/python -r requirements.txt
-cp .env.example .env            # choose CODESTORY_PROVIDER and its keys; the Cloudflare keys are optional
-.venv/bin/python codestory/story.py https://github.com/<owner>/<repo> --open
-```
-
-One command does the whole run: it clones the repository, has the model write and trace its intended use, plans the
-chapters, writes each one, checks every citation and runs every proof (sending failures back to the model up to twice),
-and renders the three-pane page at `stories/<repo>/index.html`. `--reader owner|maintainer|user` picks who the story
-is for (default: owner). Each stage is resumable: if it stops, run the same command again.
-
-What to expect: **$2–6 in model calls and 10–25 minutes** for a library of a few thousand lines; `stories/<repo>/report.md`
-lists every chapter with its checks, repairs and cost. The contradiction judge (Jev, on Cloudflare) runs only if
-its keys are in `.env`; without them the report says it was skipped.
-
-What it can't do yet: repositories that aren't Python; intended uses that need the network, credentials or services
-(the scenario must run offline; for HTTP libraries the pipeline found local transports on its own, but it can fail);
-repositories much over 400,000 characters of source (the model sees the traced files first, the rest as room allows);
-and, as the comparison below found, it does not make every sentence right: read the report, run the proofs, and
-treat a chapter like any other claim about code.
-
-The stages one at a time, if you want them:
-
-```bash
-.venv/bin/python codestory/scenario.py demo-repos/markupsafe stories/mine
-.venv/bin/python codestory/outline.py  demo-repos/markupsafe stories/mine --reader owner
-.venv/bin/python codestory/chapter.py  stories/mine
-.venv/bin/python codestory/render.py   stories/mine                      # → stories/mine/index.html, the three-pane page
-.venv/bin/python codestory/verify.py   stories/mine                      # citations, drift, proofs
-python3 codestory/verify.py --no-proofs stories/*/                      # citations and drift only; what CI runs on every pull request
-sh codestory/restore_repos.sh                                            # the ten demo repositories at their pinned commits
-```
-
-Ten stories exist in `stories/` (itsdangerous in `stories/itsdangerous-close-third/`, the rest in `stories/bench/`).
-
-### Tell the story of a change
-
-The same machinery explains a pull request instead of a repository. A change has its own intended use, the tests
-that come with it, so `review.py` runs them on the code before the change and after it, and the story follows the same
-data through both versions, for a reviewer: what the change makes true, what it keeps true, and what no test reaches.
-
-```bash
-.venv/bin/python codestory/review.py <repo> --pr <number> --open      # or --base <rev> --head <rev>
-```
-
-Each chapter's proof is a whole test file in the repository's own runner, and it is run on both sides: a chapter
-that claims a difference must pass after the change and fail before it, so a proof can't merely restate the code.
-TypeScript and JavaScript packages tested with Japa (AdonisJS) or Vitest (Vite, Vue), and Python packages tested with pytest, so far. An example from a
-public repository: [`stories/ufo-pr313/`](stories/ufo-pr313/) (unjs/ufo, "prevent false prefix matches").
-Pipeline: [`codestory/README.md`](codestory/README.md#a-change-instead-of-a-repository).
-
-### Countersign: the page for the person asked to approve a change
-
-Built on a change story: what was asked, set against what the traced run shows, with a guide whose every sentence is
-marked with what it rests on. What it is, where to see it and how to run it: [`COUNTERSIGN.md`](COUNTERSIGN.md).
-
-### Is it better than generated documentation?
-
-A preregistered head-to-head against DeepWiki on ten pure-Python repositories: [`PREREGISTRATION.md`](PREREGISTRATION.md)
-fixes the hypotheses, measures and decision rule before any result; `codestory/eval/` is the harness; `eval/`
-holds every intermediate (questions, claims, judgments, answers, grades, every model response).
-
-**Decided 6 October 2026: the rule said kill.** Stories helped a reader a great deal (path questions 98% vs 63%,
-general 76% vs 56%) but were not more accurate than DeepWiki's pages (0.71 vs 0.54 contradicted claims per 1,000
-words; 10 vs 7 of 360 sampled). Omoju's verdict, recorded before the numbers, was ship; the preregistration says
-the rule stands, and both are published. The numbers, both judging passes, and every deviation:
-`eval/results.md`, `PREREGISTRATION.md` §12–13. Two interactive explainers walk through how each measure was
-produced: `eval/explainer/index.html` (comprehension, H2) and `eval/explainer/h1.html` (accuracy, H1).
+**Whether it works was tested, and the rule said kill.** In a preregistered comparison with generated documentation,
+stories helped a reader a great deal and were not more accurate. Both the rule's verdict and Omoju's are published:
+[`EXPERIMENTS.md`](EXPERIMENTS.md), [`CODESTORIES.md`](CODESTORIES.md#is-it-better-than-generated-documentation).
 
 ## Rules of the project
 
