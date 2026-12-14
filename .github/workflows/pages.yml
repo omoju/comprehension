@@ -1,28 +1,62 @@
 # Serves the repository as a static site, so stories/<repo>/index.html are readable at omojumiller.com/comprehension/stories/.
 # Enable once in the repository settings: Pages → Source → GitHub Actions.
+#
+# Two jobs, and a wait between them, for a reason. GitHub lists an uploaded site a moment after the upload finishes.
+# When upload and publish were two steps of one job, publish asked about a third of a second after the upload, and in
+# December 2026 it was told "no site found" in four runs of seven. So: build uploads; deploy first waits until the
+# site is listed, then publishes. Running a failed run again is safe too: build removes any site an earlier attempt
+# of the same run uploaded, because publish refuses to choose between two.
 name: pages
 on:
   push:
     branches: [main]
   workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write   # to remove a site uploaded by an earlier attempt of this run
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - name: Remove any site an earlier attempt of this run uploaded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq '.artifacts[].id' |
+            while read -r id; do
+              echo "removing uploaded site $id"
+              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+            done
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      actions: read    # to ask whether the uploaded site is listed yet
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: .
+      - name: Wait until the uploaded site is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            listed=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq '.total_count')
+            if [ "$listed" = "1" ]; then echo "the uploaded site is listed"; exit 0; fi
+            echo "sites listed for this run: $listed; asking again in 2 seconds"
+            sleep 2
+          done
+          echo "::error::After 60 seconds, exactly one uploaded site was not listed for this run (last count: $listed)."
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v5
