@@ -2,7 +2,7 @@
 
 Countersign helps a person get through a pull request in good time when their approval is needed. It takes you through a chain of reasoning about what the pull request was meant to do, by way of a change story built on a real traced run, with every statement marked with what it rests on, so that you can investigate for yourself. With the help of a live guide whose every statement you can check, you approve or withhold with confidence.
 
-Countersign is built on [CodeStories](README.md), my earlier project in this repository. CodeStories traces a change's tests before and after the change and writes the change story. Countersign adds the page for the person who has to approve that change: what was asked, set against what the traced run shows.
+Countersign is built on [CodeStories](CODESTORIES.md), my earlier project in this repository. CodeStories traces a change's tests before and after the change and writes the change story. Countersign adds the page for the person who has to approve that change: what was asked, set against what the traced run shows.
 
 *Who wrote what: the paragraphs written as "I" are Omoju's own words. The commands, the technical description and the tables were written by Claude, the AI assistant Omoju is building this with.*
 
