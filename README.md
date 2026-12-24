@@ -63,7 +63,7 @@ the run, the story, and the code it cites side by side.
 
 **Make a story of your own repository, the stages, and what it cannot do yet:** [`CODESTORIES.md`](CODESTORIES.md).
 
-**Whether it works was tested, and the rule said kill.** In a preregistered comparison with generated documentation,
+**Whether it works was tested, and the rule said kill, Omoju overrode and chose to expand it.** In a preregistered comparison with generated documentation,
 stories helped a reader a great deal and were not more accurate. Both the rule's verdict and Omoju's are published:
 [`EXPERIMENTS.md`](EXPERIMENTS.md), [`CODESTORIES.md`](CODESTORIES.md#is-it-better-than-generated-documentation).
 
@@ -91,8 +91,6 @@ JavaScript packages tested with Japa or Vitest, so far. Set up and stages:
 [`CODESTORIES.md`](CODESTORIES.md#tell-the-story-of-a-change),
 [`codestory/README.md`](codestory/README.md#a-change-instead-of-a-repository).
 
-**Whether it works has not been tested.** The experiment that would test it, whether reviewers use a story posted on a
-pull request, was written and not started: [`EXPERIMENTS.md`](EXPERIMENTS.md).
 
 ## Rules of the project
 
