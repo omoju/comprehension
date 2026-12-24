@@ -6,12 +6,13 @@ not something you take on trust.
 
 ## What is here
 
-Two projects. The second is built on the first.
+Two projects. Countersign is built on one part of CodeStories, the change story, which has its own row here.
 
 | Project | What it is | See it | Read more |
 |---|---|---|---|
 | **Countersign** | The page for the person asked to approve a change: what was asked, set against what a traced run shows | [A real pull request, with a live guide](https://omojumiller.com/comprehension/stories/werkzeug-pr3308/approve.html) | [`COUNTERSIGN.md`](COUNTERSIGN.md) |
 | **CodeStories** | A repository, or a change to one, explained as a story that follows its data through one real run | [Ten stories](https://omojumiller.com/comprehension/stories/) | [`CODESTORIES.md`](CODESTORIES.md) |
+| **ChangeStories** (part of CodeStories) | A pull request explained for its reviewer, from its own tests run before and after the change | [unjs/ufo pull request 313](https://omojumiller.com/comprehension/stories/ufo-pr313/index.html) | [`CODESTORIES.md`](CODESTORIES.md#tell-the-story-of-a-change) |
 
 Both are built as experiments: a hypothesis and a ship-or-kill rule committed before any result. The record of every
 cycle, including the ones that went wrong, is [`EXPERIMENTS.md`](EXPERIMENTS.md).
@@ -54,8 +55,8 @@ follows its data through one real run of its intended use.
   test and points at the passage.
 - **Every chapter has a proof that runs.** It replays the run up to that point and asserts the values the story shows.
   Proofs that cannot fail are rejected.
-- **A repository or a change.** For a pull request, the change's own tests are run before and after it, and the story
-  follows the same data through both versions. This is what Countersign is built on.
+- **A repository or a change.** The same machinery tells the story of a pull request: [ChangeStories](#changestories),
+  below.
 
 **See it:** [ten stories of Python libraries](https://omojumiller.com/comprehension/stories/), each with the chart of
 the run, the story, and the code it cites side by side.
@@ -65,6 +66,33 @@ the run, the story, and the code it cites side by side.
 **Whether it works was tested, and the rule said kill.** In a preregistered comparison with generated documentation,
 stories helped a reader a great deal and were not more accurate. Both the rule's verdict and Omoju's are published:
 [`EXPERIMENTS.md`](EXPERIMENTS.md), [`CODESTORIES.md`](CODESTORIES.md#is-it-better-than-generated-documentation).
+
+## ChangeStories
+
+A pull request is read by someone who did not write it, and a diff shows what moved, not what the change does. A
+change story explains a pull request for its reviewer. It is the part of CodeStories that Countersign is built on.
+
+- **The change's own tests are the plot.** They are run under a tracer on the code before the change and on the code
+  after it. The story follows the same data through both versions.
+- **Three things, kept apart.** What the change makes true, what it keeps true, and what no test reaches. A changed
+  function that no test runs is listed as unexercised.
+- **A proof has to fail before the change.** Each chapter's proof is a whole test file in the repository's own runner.
+  A chapter that claims a difference must pass after the change and fail before it, so a proof cannot merely restate
+  the code.
+- **Every claim links to the lines,** on the side it is about: the code before the change or the code after it.
+
+**See it:** [unjs/ufo pull request 313](https://omojumiller.com/comprehension/stories/ufo-pr313/index.html) (TypeScript)
+and [pallets/werkzeug pull request 3308](https://omojumiller.com/comprehension/stories/werkzeug-pr3308/story.html)
+(Python).
+
+**Make one for a pull request of your own:** `.venv/bin/python codestory/review.py <repo> --pr <number> --open`. It
+needs a model: an API key, or your Claude or ChatGPT login. With a key, each story costs money to write. Python packages tested with pytest, and TypeScript and
+JavaScript packages tested with Japa or Vitest, so far. Set up and stages:
+[`CODESTORIES.md`](CODESTORIES.md#tell-the-story-of-a-change),
+[`codestory/README.md`](codestory/README.md#a-change-instead-of-a-repository).
+
+**Whether it works has not been tested.** The experiment that would test it, whether reviewers use a story posted on a
+pull request, was written and not started: [`EXPERIMENTS.md`](EXPERIMENTS.md).
 
 ## Rules of the project
 
